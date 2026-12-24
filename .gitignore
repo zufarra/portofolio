@@ -30,6 +30,9 @@ yarn-error.log*
 .env*
 .dev.vars*
 *.pem
+*.key
+*.p12
+*.pfx
 
 # Checkout-local tool state
 /.wrangler/
@@ -45,3 +48,11 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Original photos and certificates (the site uses the optimized copies in public/docs)
+/image/
+/screenshots/
+
+# Editor and assistant settings
+/.vscode/
+/.claude/

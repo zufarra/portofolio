@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 const origin = (process.argv[2] || "http://127.0.0.1:4174").replace(/\/$/, "");
-const routes = ["/", "/projects", "/projects/excel-generator", "/projects/udehnih", "/projects/sovita-mobile"];
-const absent = ["/notes", "/notes/", "/notes/unknown", "/projects/sovita-web", "/projects/unknown", "/unknown-route"];
+const experienceIds = ["bni-ai-researcher-intern","ui-teaching-assistant","ristek-netsos-member","fuki-internal-control","fuki-hrd","toska-socialization-coordinator","siwak-ng-project-officer","pekan-ristek-problem-setter","bobol-ristek-problem-setter","compfest-sponsorship-expert","ddp0-mentor","betis-quantitative-tutor","toska-socialization-staff"];
+const routes = ["/", "/projects", "/projects/excel-generator", "/projects/udehnih", "/projects/sovita-mobile", "/projects/sovita-web", ...experienceIds.map(id=>`/experience/${id}`)];
+const absent = ["/notes", "/notes/", "/notes/unknown", "/projects/unknown", "/experience/unknown", "/unknown-route"];
 const pages = new Map();
 const fetchPage = async path => {
   const response = await fetch(origin + path, {redirect:"manual", signal:AbortSignal.timeout(15000)});
@@ -48,7 +49,7 @@ for (const asset of checkedAssets) assert.equal((await fetchPage(asset)).status,
 const sitemap = await fetchPage("/sitemap.xml");
 assert.equal(sitemap.status,200);
 assert.equal((sitemap.body.match(/<loc>/g)||[]).length,routes.length);
-assert.doesNotMatch(sitemap.body,/\/notes|sovita-web/);
+assert.doesNotMatch(sitemap.body,/\/notes/);
 assert.equal((await fetchPage("/social-preview.png")).status,200);
 const robots = await fetchPage("/robots.txt");
 assert.match(robots.body,/Disallow: \//);

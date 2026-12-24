@@ -1,2 +1,27 @@
-import { Icon } from "@/components/icons";
-export default function NotFound(){return <main id="main" className="not-found container"><span className="error-number">404</span><p className="eyebrow">A SMALL DETOUR</p><h1>This path ends here.</h1><p>There’s still plenty to explore. Let’s get you back to the work.</p><div className="hero-actions"><a href="/" className="button button-primary">Back home <Icon name="arrow" size={18}/></a><a href="/projects" className="text-link">Browse projects <Icon name="external" size={17}/></a></div></main>;}
+import { RouteLink as Link } from "@/components/route-link";
+import { PageWorld } from "@/components/page-world";
+
+export default function NotFound() {
+  return (
+    <PageWorld
+      world="tree"
+      compact
+      header={
+        <>
+          <p className="scenic-kicker">404</p>
+          <h1>This path doesn&apos;t go anywhere</h1>
+        </>
+      }
+    >
+      <p className="page-lead">The page might have moved, or the address has a typo.</p>
+      <div className="home-actions" style={{ justifyContent: "flex-start" }}>
+        <Link href="/" className="btn btn-ink">
+          back home
+        </Link>
+        <Link href="/projects" className="btn btn-paper">
+          see projects
+        </Link>
+      </div>
+    </PageWorld>
+  );
+}

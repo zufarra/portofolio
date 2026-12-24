@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+
+const origin=(process.argv[2]||'http://127.0.0.1:3000').replace(/\/$/,'');
+const output='outputs/editorial';
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});
+const errors=[];page.on('pageerror',error=>errors.push(error.message));
+const routes=['/projects/excel-generator','/projects/udehnih','/projects/sovita-mobile','/projects/sovita-web'];
+const overflow=[];
+try {
+ await page.goto(origin,{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ assert.equal(await page.locator('h1').innerText(),'Zufar Romli Amri');
+ assert.equal(await page.locator('[data-canonical=true] .project-card').count(),4);
+ assert.equal(await page.locator('[data-canonical=true] .achievement-card').count(),5);
+ assert.equal(await page.locator('[data-canonical=true] .documentation-placeholder').count(),5);
+ const awardSizes=await page.locator('.achievement-card').evaluateAll(elements=>elements.map(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})));
+ assert.ok(awardSizes.every(size=>size.width<=321&&size.height<=330),'Achievement cards have compact width and preview height');
+ assert.equal(await page.locator('.education-card').count(),0);
+ assert.equal(await page.locator('.wordmark').innerText(),'ZRA');
+ const guide=await page.evaluate(()=>['#profile .skill-grid','#profile .about-copy','#projects .horizontal-carousel','#achievements .horizontal-carousel'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right};}));
+ assert.ok(guide.every(box=>Math.abs(box.left-guide[0].left)<1&&Math.abs(box.right-guide[0].right)<1),'Content edges follow the technical-skills grid');
+ assert.equal(await page.locator('.project-card .metadata').count(),0);
+ assert.equal(await page.locator('[data-canonical=true] .project-card .tech-tag img').count(),11);
+ assert.match(await page.locator('.project-read').first().innerText(),/^See details/);
+ const headingAlignment=await page.locator('#main h2,#main h3,#main h4').evaluateAll(elements=>elements.every(el=>getComputedStyle(el).textAlign==='center'));
+ assert.ok(headingAlignment,'Section and subsection headings are centered');
+ assert.equal(await page.locator('.achievement-belt,.folio-intro,.matchday-layout,.pitch-world').count(),0);
+ const alignment=await page.evaluate(()=>{const nav=document.querySelector('.desktop-nav').getBoundingClientRect();const name=document.querySelector('h1').getBoundingClientRect();return{nav:nav.x+nav.width/2,name:name.x+name.width/2,center:innerWidth/2};});
+ assert.ok(Math.abs(alignment.nav-alignment.center)<2,'Desktop navigation is centered in the viewport');
+ assert.ok(Math.abs(alignment.name-alignment.center)<2,'Name is centered');
+ const frame=await page.locator('#projects').evaluate(el=>el.getBoundingClientRect().toJSON());
+ assert.ok(frame.width>1440*.9,'Desktop content uses the viewport width');
+ assert.equal(await page.locator('.horizontal-carousel').count(),2);
+ assert.equal(await page.locator('#project-carousel-viewport .carousel-track').evaluate(el=>getComputedStyle(el).display),'flex');
+ const navigation=await page.locator('.desktop-nav a').first().evaluate(el=>({font:parseFloat(getComputedStyle(el).fontSize),radius:parseFloat(getComputedStyle(el).borderRadius),height:document.querySelector('.nav-shell').getBoundingClientRect().height}));
+ assert.ok(navigation.font>=17&&navigation.radius>=100&&navigation.height>=90);
+ await page.locator('.desktop-nav a').first().hover();await page.waitForTimeout(260);
+ assert.notEqual(await page.locator('.desktop-nav a').first().evaluate(el=>getComputedStyle(el).transform),'none','Nav hover visibly moves');
+ await page.mouse.move(0,0);
+ assert.equal(await page.locator('[data-icon="arrow"],[data-icon="external"],.ambient-sound').count(),0);
+ assert.equal(await page.locator('.social-links [data-icon="github"]').first().getAttribute('fill'),'currentColor');
+ assert.equal(await page.locator('.social-links [data-icon="linkedin"]').first().getAttribute('fill'),'currentColor');
+ assert.equal(await page.locator('.email-link [data-icon="mail"]').count(),1);
+ const centers=await page.evaluate(()=>['.contact-section h2','.email-link','.site-footer>span'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return r.x+r.width/2;}));
+ assert.ok(centers.every(center=>Math.abs(center-720)<2),'Contact and copyright are centered');
+ const typography=await page.locator('h1').evaluate(el=>({family:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize)}));
+ assert.match(typography.family,/Geist/);assert.ok(typography.size>=52&&typography.size<=68);
+ const colours=await page.evaluate(()=>({bg:getComputedStyle(document.body).backgroundColor,accent:getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),before:getComputedStyle(document.body,'::before').content}));
+ assert.equal(colours.bg,'rgb(16, 20, 18)');assert.equal(colours.accent,'#b8cc91');assert.equal(colours.before,'none');
+ await page.screenshot({path:`${output}/desktop-hero.png`});await page.screenshot({path:`${output}/desktop-full.png`,fullPage:true});
+ await page.locator('#projects').scrollIntoViewIfNeeded();await page.screenshot({path:`${output}/desktop-projects.png`});
+ await page.locator('#contact').scrollIntoViewIfNeeded();await page.screenshot({path:`${output}/desktop-contact.png`});
+ await page.locator('#profile').hover();await page.waitForTimeout(250);
+ assert.equal(await page.locator('#profile .section-heading h2').evaluate(el=>getComputedStyle(el,'::after').width),'44px');
+ await page.locator('#achievement-carousel-viewport').hover();
+ const start=await page.evaluate(()=>performance.timeOrigin);
+ await page.locator('.desktop-nav a[href="/#experience"]').click();
+ await page.waitForFunction(()=>Math.abs(document.querySelector('#experience').getBoundingClientRect().top-120)<10);
+ assert.equal(await page.evaluate(()=>performance.timeOrigin),start,'Anchors stay within the document');
+ await page.waitForFunction(()=>document.querySelector('.desktop-nav a[href="/#experience"]').getAttribute('aria-current')==='location');
+ assert.equal(await page.locator('.experience-entry').count(),3);
+ assert.ok(await page.locator('.experience-entry').first().evaluate(el=>el.getBoundingClientRect().width)<=360,'Experience cards stay compact');
+ assert.ok(await page.locator('.experience-entry').first().evaluate(el=>el.getBoundingClientRect().height)<=270,'Experience content has compact vertical spacing');
+ const checkpointPositions=await page.locator('.experience-entry').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().left));
+ assert.ok(checkpointPositions[1]>checkpointPositions[0]+200,'Desktop checkpoints alternate across the timeline');
+ await page.getByRole('button',{name:/^All experience/}).click();
+ assert.equal(await page.locator('.experience-entry').count(),3);
+ await page.getByRole('button',{name:'See all 13 experiences'}).click();
+ const all=await page.locator('.experience-entry').count();assert.equal(all,13);
+ await page.getByRole('button',{name:'Show less'}).click();assert.equal(await page.locator('.experience-entry').count(),3);
+ for(const [name,count] of [['Work',2],['Organization',3],['Volunteering',8]]){
+  await page.getByRole('button',{name:new RegExp(`^${name}`)}).click();assert.equal(await page.locator('.experience-entry').count(),Math.min(count,3));
+ }
+ await page.getByRole('button',{name:'See all 8 experiences'}).click();
+ assert.equal(await page.locator('.experience-entry .organization-mark').count(),8);
+ assert.ok(await page.locator('.experience-entry .category-label svg').count()>0);
+ await page.screenshot({path:`${output}/experience-volunteering.png`});
+ await page.getByRole('button',{name:/^All experience/}).click();
+ assert.equal(await page.locator('.experience-entry').count(),3);
+ await page.getByRole('button',{name:'See all 13 experiences'}).click();
+ assert.equal(await page.locator('.experience-entry').count(),all);
+ await page.locator('.experience-entry .details-link').first().click();await page.waitForURL('**/experience/*');
+ assert.equal(await page.locator('.experience-reading').isVisible(),true);
+ assert.equal(await page.locator('.back-link').getAttribute('href'),'/#experience');
+ await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.desktop-nav a[aria-current=location]').innerText(),'Experience');
+ await page.screenshot({path:`${output}/experience-detail.png`,fullPage:true});
+ await page.goto(origin,{waitUntil:'networkidle'});
+ for(const [width,height] of [[320,800],[390,844],[768,1024],[1024,900],[1440,1000],[1920,1080]]) {
+  await page.setViewportSize({width,height});
+  const content=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(content<=width+1,`Home overflow ${width}: ${content}`);overflow.push(width);
+ }
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await page.getByRole('button',{name:'Open menu'}).click();assert.equal(await page.locator('#mobile-navigation').isVisible(),true);
+ assert.equal(await page.locator('#mobile-navigation').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
+ assert.ok(await page.locator('#mobile-navigation a').first().evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)<20));
+ await page.waitForTimeout(220);await page.screenshot({path:`${output}/mobile-menu.png`});
+ assert.equal(await page.locator('#mobile-navigation a').first().evaluate(el=>el===document.activeElement),true);
+ await page.keyboard.press('Escape');assert.equal(await page.locator('#mobile-navigation').isVisible(),false);
+ assert.equal(await page.getByRole('button',{name:'Open menu'}).evaluate(el=>el===document.activeElement),true);
+ await page.getByRole('button',{name:'Open menu'}).click();await page.locator('#mobile-navigation a[href="/#projects"]').click();
+ await page.waitForFunction(()=>Math.abs(document.querySelector('#projects').getBoundingClientRect().top-120)<10);
+ assert.equal(await page.locator('#mobile-navigation').isVisible(),false);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'projects');
+ await page.screenshot({path:`${output}/mobile-projects.png`});
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:`${output}/mobile-hero.png`});
+ await page.locator('[data-canonical=true] .project-read').first().click();await page.waitForURL('**/projects/excel-generator');
+ for(const route of routes) {
+  await page.goto(origin+route,{waitUntil:'networkidle'});await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.back-link').getAttribute('href'),'/#projects');
+  assert.equal(await page.locator('[data-icon="arrow"],[data-icon="external"],.ambient-sound').count(),0);
+  assert.ok(await page.locator('.case-source-links a').count()>0);
+  for(const width of [320,390,768,1024,1440,1920]) {
+   await page.setViewportSize({width,height:900});const content=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(content<=width+1,`${route} overflow ${width}: ${content}`);
+  }
+  assert.equal(await page.locator('.desktop-nav a[aria-current=location]').textContent(),'Projects');
+ }
+ await page.goto(origin+'/projects/excel-generator',{waitUntil:'networkidle'});
+ assert.ok((await page.locator('.detail-metadata').innerText()).includes('7 members'));
+ await page.screenshot({path:`${output}/desktop-case.png`,fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:`${output}/mobile-case.png`,fullPage:true});
+ await page.goto(origin+'/projects/sovita-web',{waitUntil:'networkidle'});
+ assert.equal(await page.getByRole('heading',{name:'Personal contributions'}).count(),0);
+ assert.equal(await page.getByRole('heading',{name:'Outcomes',exact:true}).count(),0);
+ assert.ok(!(await page.locator('.detail-metadata').innerText()).includes('Team size'));
+ for(const id of ['bni-ai-researcher-intern','ristek-netsos-member','toska-socialization-coordinator']) {
+  await page.goto(`${origin}/experience/${id}`,{waitUntil:'networkidle'});await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.locator('.organization-mark').count(),1);
+  for(const width of [320,390,768,1024,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Experience overflow ${id} at ${width}`);}
+ }
+ await page.goto(origin,{waitUntil:'networkidle'});await page.emulateMedia({reducedMotion:'reduce'});
+ assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior),'auto');
+ assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0);
+ await page.locator('.desktop-nav a').count();
+ assert.equal(await page.locator('.email-link').getAttribute('href'),'mailto:zufarromli@gmail.com');
+ assert.equal(await page.locator('.hero a[href="https://github.com/zufarra"]').count(),1);
+ assert.equal(await page.locator('.hero a[href="https://www.linkedin.com/in/zufar-romli-amri/"]').count(),1);
+ const imageStates=await page.locator('img').evaluateAll(images=>images.map(image=>({src:image.getAttribute('src'),alt:image.hasAttribute('alt')})));
+ assert.ok(imageStates.every(image=>image.alt));
+ await page.locator('#profile').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>[...document.querySelectorAll('.skill-group img')].every(img=>img.complete&&img.naturalWidth>0));
+ const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const touchPage=await touch.newPage();await touchPage.goto(origin,{waitUntil:'networkidle'});
+ await touchPage.getByRole('button',{name:'Open menu'}).tap();await touchPage.locator('#mobile-navigation a[href="/#profile"]').tap();
+ assert.equal(await touchPage.locator('#mobile-navigation').isVisible(),false);
+ assert.ok(await touchPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await touch.close();
+ const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+ const nojs=await fallback.newPage();await nojs.goto(origin);
+ for(const id of ['profile','experience','projects','achievements','contact'])assert.equal(await nojs.locator(`#${id}`).isVisible(),true);
+ assert.equal(await nojs.locator('.experience-entry').count(),13);
+ assert.equal(await nojs.locator('.experience-entry .details-link').count(),13);
+ await fallback.close();assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({status:'PASS',homeWidths:overflow,projectRoutes:routes,directAndRefresh:true,experience:{work:2,organization:3,volunteering:8,checkpointTimeline:true,detailRoutesTested:3},mobileMenu:'compact two-column panel',projectTechLogos:11,centered:alignment,typography,reducedMotion:true,noJavaScript:true,browserErrors:errors,screenshots:output}));
+}catch(error){console.error(JSON.stringify({failureUrl:page.url(),runtimeErrors:errors,message:error.message}));await page.screenshot({path:`${output}/failure.png`});throw error;}finally{await browser.close();}

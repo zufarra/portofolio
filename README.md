@@ -1,42 +1,45 @@
-# Zufar Romli Amri — Portfolio
+# Zufar Romli Amri — portfolio
 
-English, dark-only portfolio for software engineering and cybersecurity. Built with React, TypeScript, and the Vinext/Vite Sites starter. Public pages render HTML on a Cloudflare Worker; no database, custom API, or account system is needed by the portfolio.
+Personal portfolio: experience, projects, achievements, and CTF archive.
+
+Built with React 19, TypeScript, Tailwind CSS 4, and [Vinext](https://github.com/cloudflare/vinext) (the Next.js App Router on Vite). The production build is a Cloudflare Worker.
 
 ## Run locally
 
-Requires Node.js 22.13+ and npm. On this workstation, the launcher also detects the task-local Node 22 installation under `.tools/` when the global runtime is older.
+Requires Node.js 22.13 or newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Use the URL printed by the development server. The project directory is an isolated Git repository; run commands here rather than in its parent repository.
+Open http://localhost:3000.
 
-## Build and verify
+## Check and build
 
 ```sh
 npm run check
+npm run lint
+npm test
 npm run build
 npm start -- --port 4174
 ```
 
-In another terminal, run `npm run check:http -- http://127.0.0.1:4174`. This checks page/status contracts, anchors, local assets, contact destinations, metadata, sitemap, and private indexing. Stop the preview server before rebuilding on Windows to avoid locked output files. Build with Node rather than Bun: the installed Vinext version did not discover page routes correctly during a Bun build on this Windows workstation.
+`npm test` needs Google Chrome installed.
 
 ## Content
 
-- `lib/portfolio.ts`: profile, projects, experience, achievements, community work, and capabilities. Contact details reflect the owner's latest message.
-- `app/page.tsx`: concise home composition with accessible native disclosures for additional contributions.
-- `app/projects/`: collection plus three detailed case studies. Sovita Web links directly to its repository; its unsupported detail page is unpublished.
-- `components/hero-art.tsx`: original animated SVG with a complete static state, pause control, offscreen pausing, and reduced-motion support.
-- `components/project-card.tsx`: original process/identity illustrations rather than product screenshots.
+- `lib/editorial-content.ts`: experience, projects, achievements, and image references
+- `lib/portfolio.ts`: profile and contact details
+- `public/docs/`: optimized photos and screenshots, generated from a local `image/` folder (not in this repository) with `node scripts/optimize-docs.mjs`
 
-CV actions stay hidden until a PDF exists. Notes are unpublished and absent from navigation and sitemap. Empty Notes URLs return the branded HTTP 404, including `/notes/`. The COMPFEST 16 staff role is preserved in the content collection with `published: false` because its supplied chronology requires confirmation before publication. Its separately supplied 2025 expert role is available.
+## Deploy
 
-## Deployment
+Copy the names in `.env.example` into the hosting provider's environment settings:
 
-`.openai/hosting.json` retains the Sites project identity. The initial deployment remains owner-private. `lib/site.ts` is the single public-origin configuration and accepts `SITE_URL`; it defaults to the real assigned hosting address. Preview/private builds use `noindex` and disallow crawling. Set `SITE_INDEXABLE=true` only for a public production release. No custom domain or DNS purchase is required.
+| Variable | Production value |
+|---|---|
+| `SITE_URL` | the public address, for example `https://example.com` |
+| `SITE_INDEXABLE` | `true` to allow search engines (default: hidden) |
 
-`public/social-preview.png` is generated from the authored SVG by `node scripts/generate-social.mjs`. It is committed for reproducible deployment. The typefaces use Google Fonts with system fallbacks.
-
-See `VALIDATION.md` for verification coverage and remaining limitations.
+Security headers, including the Content Security Policy, are set in `next.config.ts`. A new third-party script, font, or embed has to be added there first.

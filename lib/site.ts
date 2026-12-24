@@ -1,2 +1,2 @@
-export const siteUrl = (process.env.SITE_URL || "https://zufar-romli-portfolio.tawnyoak2.chatgpt.site").replace(/\/$/, "");
+export const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 export const absoluteUrl = (path = "/") => new URL(path, siteUrl).toString();
