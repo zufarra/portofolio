@@ -7,6 +7,7 @@ import { MediaGallery } from "@/components/media-gallery";
 import { PageWorld } from "@/components/page-world";
 import { Icon } from "@/components/icons";
 import { absoluteUrl } from "@/lib/site";
+import { capitalized } from "@/lib/text";
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -57,7 +58,7 @@ export default async function ProjectDetail({
         <>
           <Link className="back back-scenic" href="/projects">
             <Icon name="arrow" size={14} style={{ transform: "rotate(180deg)" }} />
-            all projects
+            All projects
           </Link>
           <h1>{project.title}</h1>
           {cs && <p className="case-subtitle">{cs.subtitle}</p>}
@@ -97,7 +98,7 @@ export default async function ProjectDetail({
                 <>
                   {/* 01. Background & Challenge */}
                   <section className="case-sec">
-                    <p className="kicker">01. background &amp; challenge</p>
+                    <p className="kicker">01. Background &amp; challenge</p>
                     <h2>{cs.background.heading}</h2>
                     {cs.background.intro.map((paragraph) => (
                       <p key={paragraph}>{paragraph}</p>
@@ -118,7 +119,7 @@ export default async function ProjectDetail({
                             >
                               <span className="stat-value">{stat.value}</span>
                               <strong className="stat-label">{stat.label}</strong>
-                              <p className="stat-detail">{stat.detail}</p>
+                              <p className="stat-detail">{capitalized(stat.detail)}</p>
                             </div>
                           ))}
                         </div>
@@ -140,7 +141,7 @@ export default async function ProjectDetail({
 
                   {/* 02. Solution & Implementation / Approach */}
                   <section className="case-sec">
-                    <p className="kicker">{cs.solution.kicker ?? "02. solution & implementation"}</p>
+                    <p className="kicker">{cs.solution.kicker ?? "02. Solution & implementation"}</p>
                     <h2>{cs.solution.heading}</h2>
                     {cs.solution.intro.map((paragraph) => (
                       <p key={paragraph}>{paragraph}</p>
@@ -175,13 +176,7 @@ export default async function ProjectDetail({
                         <MediaGallery
                           items={cs.solution.screens}
                           label={`${project.title} screens`}
-                          layout={
-                            cs.solution.screens.every((s) => s.frame === "phone")
-                              ? "phones"
-                              : cs.solution.screens.length === 1
-                                ? "single"
-                                : "grid"
-                          }
+                          layout="screens"
                         />
                       </div>
                     ) : null}
@@ -218,7 +213,7 @@ export default async function ProjectDetail({
 
                   {/* 03. My Role & Contribution */}
                   <section className="case-sec">
-                    <p className="kicker">03. my role &amp; contribution</p>
+                    <p className="kicker">03. My role &amp; contribution</p>
                     <h2>{cs.roleSection.heading}</h2>
                     <p>{cs.roleSection.intro}</p>
                     <div className="role-groups wide">
@@ -237,7 +232,7 @@ export default async function ProjectDetail({
 
                   {/* 04. Outcome & Learnings */}
                   <section className="case-sec">
-                    <p className="kicker">04. outcome &amp; learnings</p>
+                    <p className="kicker">04. Outcome &amp; learnings</p>
                     <h2>{cs.outcome.heading}</h2>
                     <p>{cs.outcome.intro}</p>
                     {cs.outcome.introParagraphs?.map((paragraph) => (
@@ -259,7 +254,7 @@ export default async function ProjectDetail({
                           >
                             <span className="stat-value">{metric.value}</span>
                             <strong className="stat-label">{metric.label}</strong>
-                            <p className="stat-detail">{metric.detail}</p>
+                            <p className="stat-detail">{capitalized(metric.detail)}</p>
                           </div>
                         ))}
                       </div>
@@ -270,7 +265,7 @@ export default async function ProjectDetail({
                         {cs.outcome.highlights.map((item) => (
                           <div className="highlight-card" key={item.title}>
                             <strong>{item.title}</strong>
-                            <p>{item.detail}</p>
+                            <p>{capitalized(item.detail)}</p>
                           </div>
                         ))}
                       </div>
@@ -288,7 +283,7 @@ export default async function ProjectDetail({
 
                   {/* 05. Contributors */}
                   <section className="case-sec">
-                    <p className="kicker">05. contributors</p>
+                    <p className="kicker">05. Contributors</p>
                     <h2>The team behind {project.title}</h2>
                     <div
                       className="contributors-layout wide"
@@ -333,7 +328,7 @@ export default async function ProjectDetail({
 
                   {project.problem && (
                     <section className="case-sec">
-                      <h2>Problem &amp; goals</h2>
+                      <h2>Problem &amp; Goals</h2>
                       <p>{project.problem}</p>
                       {project.objectives?.length ? (
                         <ul className="prose-list">
@@ -347,7 +342,7 @@ export default async function ProjectDetail({
 
                   {project.contributions.length > 0 && (
                     <section className="case-sec">
-                      <h2>My contributions</h2>
+                      <h2>My Contributions</h2>
                       <ul className="prose-list">
                         {project.contributions.map((item) => (
                           <li key={item}>{item}</li>
@@ -366,7 +361,7 @@ export default async function ProjectDetail({
                   ) : null}
 
                   <section className="case-sec">
-                    <h2>Tech stack</h2>
+                    <h2>Tech Stack</h2>
                     <ul className="stack-details wide">
                       {project.technologies.map((tech) => (
                         <li key={tech.name}>
@@ -394,7 +389,7 @@ export default async function ProjectDetail({
               <nav className="pager wide" aria-label="Other projects">
                 {prev ? (
                   <Link href={`/projects/${prev.slug}`} className="pager-link">
-                    <span>← previous</span>
+                    <span>← Previous</span>
                     <strong>{prev.title}</strong>
                   </Link>
                 ) : (
@@ -402,7 +397,7 @@ export default async function ProjectDetail({
                 )}
                 {next ? (
                   <Link href={`/projects/${next.slug}`} className="pager-link pager-next">
-                    <span>next →</span>
+                    <span>Next →</span>
                     <strong>{next.title}</strong>
                   </Link>
                 ) : (

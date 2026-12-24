@@ -48,7 +48,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
         <>
           <RouteLink className="back back-scenic" href="/experience">
             <Icon name="arrow" size={14} style={{ transform: "rotate(180deg)" }} />
-            all experience
+            All experience
           </RouteLink>
           <div className="detail-org">
             {entry.logo ? (
@@ -68,6 +68,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
               <p className="detail-org-name">{entry.organization}</p>
               <p className="detail-meta">
                 <span className="mono">{entry.period}</span>
+                {entry.location && <span>{entry.location}</span>}
                 <ExperienceCategoryLabel category={entry.category} />
                 {entry.badge && <span className="xp-badge">{entry.badge}</span>}
               </p>
@@ -150,7 +151,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
                   </div>
                 ) : entry.contributions && entry.contributions.length > 0 ? (
                   <section>
-                    <h2>Key Contributions</h2>
+                    <h2>{entry.contributionsTitle ?? "Key Contributions"}</h2>
                     <ul className="prose-list">
                       {entry.contributions.map((item) => (
                         <li key={item.title}>
@@ -161,7 +162,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
                   </section>
                 ) : entry.responsibilities.length > 0 ? (
                   <section>
-                    <h2>What I did</h2>
+                    <h2>What I Did</h2>
                     <ul className="prose-list">
                       {entry.responsibilities.map((item) => (
                         <li key={item}>{item}</li>
@@ -174,13 +175,13 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
                   <section className="xp-stack-split">
                     {entry.technologies && entry.technologies.length > 0 && (
                       <div className="xp-stack-group">
-                        <p className="kicker">tech stack</p>
+                        <p className="kicker">{entry.technologiesTitle ?? "Tools"}</p>
                         <TechTags items={entry.technologies} />
                       </div>
                     )}
                     {entry.researchAreas && entry.researchAreas.length > 0 && (
                       <div className="xp-stack-group">
-                        <p className="kicker">research &amp; concepts</p>
+                        <p className="kicker">{entry.researchAreasTitle ?? "Knowledge"}</p>
                         <ul className="concept-chips">
                           {entry.researchAreas.map((area) => (
                             <li key={area} className="concept-chip">
@@ -219,7 +220,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
               <nav className="pager wide" aria-label="Other experience">
                 {prev ? (
                   <RouteLink href={`/experience/${prev.id}`} className="pager-link">
-                    <span>← newer</span>
+                    <span>← Newer</span>
                     <strong>{prev.title}</strong>
                     <small>{prev.organization}</small>
                   </RouteLink>
@@ -228,7 +229,7 @@ export default async function ExperienceDetail({ params }: { params: Promise<{ s
                 )}
                 {next ? (
                   <RouteLink href={`/experience/${next.id}`} className="pager-link pager-next">
-                    <span>older →</span>
+                    <span>Older →</span>
                     <strong>{next.title}</strong>
                     <small>{next.organization}</small>
                   </RouteLink>

@@ -1,195 +1,139 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- Local documentation thumbnails. */
-import { useState } from "react";
-import { experienceCategories, experiences, type PortfolioExperience } from "@/lib/editorial-content";
+/* eslint-disable @next/next/no-img-element -- Local logos and small pixel art. */
+import { useState, type ReactNode } from "react";
+import { experienceCategories, type PortfolioExperience } from "@/lib/editorial-content";
 import { sortedExperiences } from "@/lib/experience-order";
 import { useHydrated } from "@/lib/use-hydrated";
+import { Board } from "./board";
+import { Button } from "./button";
+import { CategoryLabel } from "./category-label";
 import { RouteLink } from "./route-link";
-import { ExperienceCategoryLabel, orgInitials } from "./experience-category";
 import { ScrollReveal } from "./scroll-reveal";
-import { Icon } from "./icons";
 
-/** Even, so both sides of the tree carry the same number of boards. */
-const INITIAL = 6;
+/** Odd, so "Show more" takes the free spot on the right side of the tree. */
+const INITIAL = 5;
 
-function Thumb({ entry }: { entry: PortfolioExperience }) {
-  if (entry.logo) {
-    return (
-      <span
-        className="xp-thumb xp-logo"
-        data-fit={entry.logo.fit ?? "contain"}
-        style={{ backgroundColor: entry.logo.bg ?? "#ffffff" }}
-      >
-        <img src={entry.logo.src} alt={entry.logo.alt} decoding="async" />
-      </span>
-    );
-  }
-  const photo = entry.images[0];
-  if (photo) {
-    return (
-      <span className="xp-thumb xp-photo">
-        <img src={photo.thumb ?? photo.src} alt="" loading="lazy" decoding="async" />
-        {entry.images.length > 1 && <span className="xp-count">+{entry.images.length - 1}</span>}
-      </span>
-    );
-  }
+const matches = (entry: PortfolioExperience, filter: string) =>
+  filter === "all" || entry.category === filter;
+
+function ExperienceCard({ entry }: { entry: PortfolioExperience }) {
   return (
-    <span className="xp-thumb xp-mark" data-category={entry.category} aria-hidden="true">
-      {orgInitials(entry.organization)}
-    </span>
+    <Board as="article">
+      <div className="entry-top">
+        {entry.logo && (
+          <img className="entry-logo" data-fit={entry.logo.fit} src={entry.logo.src} alt={entry.logo.alt} />
+        )}
+        <p className="small">
+          {entry.period}
+          {entry.location && <span className="entry-place">{entry.location}</span>}
+        </p>
+      </div>
+      <h2 className="title-s">{entry.title}</h2>
+      <p className="strong">{entry.organization}</p>
+      {entry.cardItems?.length ? (
+        <ul className="entry-roles">
+          {entry.cardItems.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        entry.summary && <p className="card-summary">{entry.summary}</p>
+      )}
+      {entry.highlights?.length ? (
+        <ul className="entry-facts small">
+          {entry.highlights.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="entry-end">
+        <CategoryLabel category={entry.category} kind={entry.badge} />
+        <RouteLink className="link" href={`/experience/${entry.id}`}>
+          See details
+          <span className="sr-only">
+            : {entry.title} at {entry.organization}
+          </span>
+        </RouteLink>
+      </div>
+    </Board>
   );
 }
 
-export function ExperienceCard({
-  entry,
-  index = 0,
-}: {
-  entry: PortfolioExperience;
-  index?: number;
-}) {
-  return (
-    <li className="xp-item">
-      <ScrollReveal delay={Math.min(index, 4) * 65}>
-        <article className="xp-card board">
-          <div className="xp-top">
-            <Thumb entry={entry} />
-            <div>
-              <p className="xp-period">{entry.period}</p>
-              <p className="xp-tags">
-                <ExperienceCategoryLabel category={entry.category} />
-                {entry.badge && <span className="xp-badge">{entry.badge}</span>}
-              </p>
-            </div>
-          </div>
-          <h3>{entry.title}</h3>
-          <p className="xp-org">{entry.organization}</p>
-          {entry.cardItems && entry.cardItems.length > 0 ? (
-            <ol className="xp-role-list">
-              {entry.cardItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ol>
-          ) : entry.summary ? (
-            <p className="xp-summary">{entry.summary}</p>
-          ) : null}
-          {entry.highlights && entry.highlights.length > 0 && (
-            <ul className="chips">
-              {entry.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          )}
-          <RouteLink href={`/experience/${entry.id}`} className="xp-cta">
-            see details
-            <Icon name="arrow" size={16} />
-            <span className="sr-only">
-              : {entry.title} at {entry.organization}
-            </span>
-          </RouteLink>
-        </article>
-      </ScrollReveal>
-    </li>
-  );
-}
-
-function SignpostIcon({ id }: { id: string }) {
-  if (id === "work") {
-    return (
-      <svg className="sign-icon" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-        <rect x="4" y="2" width="4" height="2" fill="currentColor" />
-        <rect x="2" y="4" width="8" height="6" fill="currentColor" />
-        <rect x="5" y="6" width="2" height="2" fill="none" />
-      </svg>
-    );
-  }
-  if (id === "organization") {
-    return (
-      <svg className="sign-icon" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-        <rect x="3" y="2" width="2" height="9" fill="currentColor" />
-        <rect x="5" y="2" width="5" height="4" fill="currentColor" />
-        <rect x="6" y="3" width="2" height="2" fill="none" />
-      </svg>
-    );
-  }
-  if (id === "volunteering") {
-    return (
-      <svg className="sign-icon" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-        <rect x="5" y="6" width="2" height="4" fill="currentColor" />
-        <rect x="2" y="4" width="4" height="3" fill="currentColor" />
-        <rect x="6" y="3" width="4" height="3" fill="currentColor" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="sign-icon" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      <rect x="5" y="1" width="2" height="10" fill="currentColor" />
-      <rect x="1" y="5" width="10" height="2" fill="currentColor" />
-      <rect x="4" y="4" width="4" height="4" fill="currentColor" />
-    </svg>
-  );
-}
-
-export function ExperienceList() {
+/** One tree, newest entry first. `children` is whatever stands at its foot. */
+export function ExperienceList({ children }: { children?: ReactNode }) {
   const ready = useHydrated();
-  const [filter, setFilter] = useState<string>("all");
+  const [filter, setFilter] = useState("all");
   const [expanded, setExpanded] = useState(false);
 
-  const matching = sortedExperiences.filter((e) => filter === "all" || e.category === filter);
-  const shown = expanded ? matching : matching.slice(0, INITIAL);
+  const shown = expanded ? sortedExperiences : sortedExperiences.slice(0, INITIAL);
+  const hidden = sortedExperiences.length - INITIAL;
+  const count = (id: string) => sortedExperiences.filter((entry) => matches(entry, id)).length;
+
+  const choose = (id: string) => {
+    setFilter(id);
+    // Matches further down the tree must not stay behind "Show more".
+    if (id !== "all" && sortedExperiences.slice(INITIAL).some((entry) => matches(entry, id))) {
+      setExpanded(true);
+    }
+  };
 
   return (
-    <div className="xp">
-      <div className="tabs" role="group" aria-label="Filter experience by category">
+    <>
+      <div className="wrap filters" role="group" aria-label="Filter experience">
         {experienceCategories.map((category) => (
           <button
             key={category.id}
             type="button"
+            className="button button-secondary filter"
             disabled={!ready}
             aria-pressed={filter === category.id}
             aria-controls="experience-results"
-            data-cat={category.id}
-            onClick={() => {
-              setFilter(category.id);
-              setExpanded(false);
-            }}
+            onClick={() => choose(category.id)}
           >
-            <SignpostIcon id={category.id} />
-            <span>{category.label}</span>
-            <span className="tab-count">
-              {category.id === "all"
-                ? experiences.length
-                : experiences.filter((e) => e.category === category.id).length}
-            </span>
+            {category.label} {count(category.id)}
           </button>
         ))}
       </div>
-
       <p className="sr-only" role="status">
-        Showing {shown.length} of {matching.length} experiences
+        {filter === "all"
+          ? `Showing ${shown.length} of ${sortedExperiences.length} experiences`
+          : `${count(filter)} of ${sortedExperiences.length} experiences match`}
       </p>
 
-      {/* One tree; every experience is a board hanging from its own branch */}
-      <div className="xp-tree">
-        <ol id="experience-results" className="xp-list">
-          {shown.map((entry, idx) => (
-            <ExperienceCard entry={entry} index={idx} key={entry.id} />
+      <div className="wrap tree">
+        <div className="tree-trunk" aria-hidden="true" />
+        <img className="px tree-canopy" src="/scene/canopy.png" alt="" />
+        <ol id="experience-results" className="tree-list">
+          {shown.map((entry) => (
+            <li key={entry.id} className="tree-item" data-dim={!matches(entry, filter) || undefined}>
+              <ScrollReveal>
+                <span className="tree-branch" aria-hidden="true" />
+                <div className="tree-swing">
+                  <span className="rope tree-rope" aria-hidden="true" />
+                  <span className="rope tree-rope" aria-hidden="true" />
+                  <ExperienceCard entry={entry} />
+                </div>
+                <span className="tree-leaves" aria-hidden="true" />
+              </ScrollReveal>
+            </li>
           ))}
-        </ol>
-
-        {matching.length > INITIAL && (
-          <div className="show-more">
-            <button
-              type="button"
-              className="btn btn-ink"
+          <li className="tree-more">
+            <Button
+              variant="secondary"
+              disabled={!ready}
               aria-expanded={expanded}
               aria-controls="experience-results"
-              onClick={() => setExpanded(!expanded)}
+              onClick={() => {
+                if (expanded) setFilter("all");
+                setExpanded(!expanded);
+              }}
             >
-              {expanded ? "show less" : `show more (${matching.length - INITIAL})`}
-            </button>
-          </div>
-        )}
+              {expanded ? "Show less" : `Show ${hidden} more`}
+            </Button>
+          </li>
+        </ol>
+        {children}
       </div>
-    </div>
+    </>
   );
 }

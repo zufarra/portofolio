@@ -1,23 +1,21 @@
 import { profile } from "@/lib/editorial-content";
+import { ButtonLink } from "@/components/button-link";
 import { HeroScene } from "@/components/hero-scene";
-import { RouteLink as Link } from "@/components/route-link";
+import { withDots } from "@/lib/text";
 
 export default function HomePage() {
   return (
     <main id="main" className="home">
       <HeroScene />
-      <section className="home-hero" aria-labelledby="hero-name">
-        <p className="home-kicker">computer science · universitas indonesia</p>
+      <section className="wrap home-copy" aria-labelledby="hero-name">
         <h1 id="hero-name">{profile.name}</h1>
-        <p className="home-role">{profile.headline}</p>
-        <p className="home-intro">{profile.introduction}</p>
+        <p className="title-s home-role">{withDots(profile.headline)}</p>
+        <p className="lead">{profile.introduction}</p>
         <div className="home-actions">
-          <Link href="/projects" className="btn btn-ink">
-            see my projects
-          </Link>
-          <Link href="/experience" className="btn btn-paper">
-            my experience
-          </Link>
+          <ButtonLink href="/projects">See my projects</ButtonLink>
+          <ButtonLink variant="secondary" href="/experience">
+            See my experience
+          </ButtonLink>
         </div>
       </section>
     </main>

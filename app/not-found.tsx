@@ -16,10 +16,10 @@ export default function NotFound() {
       <p className="page-lead">The page might have moved, or the address has a typo.</p>
       <div className="home-actions" style={{ justifyContent: "flex-start" }}>
         <Link href="/" className="btn btn-ink">
-          back home
+          Back home
         </Link>
         <Link href="/projects" className="btn btn-paper">
-          see projects
+          See projects
         </Link>
       </div>
     </PageWorld>

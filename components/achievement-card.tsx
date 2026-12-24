@@ -1,54 +1,42 @@
 import type { PortfolioAchievement } from "@/lib/editorial-content";
+import { withDots } from "@/lib/text";
+import { Icon } from "./icons";
 import { MediaGallery } from "./media-gallery";
-import { ScrollReveal } from "./scroll-reveal";
 
-/** Visual proof-backed honor card displaying certificate or stage photo with lightbox zoom. */
-export function HonorCard({
-  achievement: item,
-  index,
-}: {
-  achievement: PortfolioAchievement;
-  index: number;
-}) {
-  const international = item.category.toLowerCase().includes("international");
-  const isPortraitPhoto = item.id === "arkavidia";
+/** What kind of result this is: shown as a colored ribbon over each card. */
+const ribbons = {
+  arkavidia: { kind: "award", label: "Award", icon: "trophy" },
+  ittoday: { kind: "finalist", label: "Finalist", icon: "flag" },
+  "codex-hackathon": { kind: "selected", label: "Selected Team", icon: "people" },
+  "htb-nightfall": { kind: "ranking", label: "Global Ranking", icon: "globe" },
+} as const;
 
+/** One result on the awards board; the photo or certificate opens in the viewer. */
+export function Award({ achievement: item }: { achievement: PortfolioAchievement }) {
+  const ribbon = ribbons[item.id as keyof typeof ribbons];
   return (
-    <ScrollReveal delay={index * 65} className="honor-card-wrap">
-      <article className="honor-card board" data-tier={item.tier ?? "finalist"}>
-        {item.evidence.length > 0 && (
-          <div className="honor-media" data-portrait={isPortraitPhoto || undefined}>
-            <MediaGallery
-              items={item.evidence}
-              label={`${item.event} documentation`}
-              layout="single"
-              thumbnailLimit={1}
-            />
-            {item.evidence.length > 1 && (
-              <span className="honor-more-badge mono" aria-hidden="true">
-                +{item.evidence.length - 1} cert
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="honor-body">
-          <div className="honor-meta">
-            <span
-              className="level"
-              data-international={international || undefined}
-              data-tier={item.tier}
-            >
-              {item.category}
-            </span>
-            <span className="mono honor-year">{item.year}</span>
-          </div>
-
-          <p className="honor-result">{item.title}</p>
-          <h3>{item.event}</h3>
-          {item.description && <p className="honor-desc">{item.description}</p>}
+    <article className="award" data-kind={ribbon?.kind}>
+      {item.evidence.length > 0 && (
+        <div className="award-photo">
+          {ribbon && (
+            <p className="award-ribbon">
+              <Icon name={ribbon.icon} size={22} />
+              {ribbon.label}
+            </p>
+          )}
+          <MediaGallery
+            items={item.evidence}
+            label={`${item.event} documentation`}
+            layout="slides"
+          />
         </div>
-      </article>
-    </ScrollReveal>
+      )}
+      <p className="label">
+        {withDots(`${item.category} · ${item.year}`)}
+      </p>
+      <h3 className="title-s">{withDots(item.title)}</h3>
+      <p className="strong">{item.event}</p>
+      {item.description && <p>{item.description}</p>}
+    </article>
   );
 }

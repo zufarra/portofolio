@@ -1,0 +1,261 @@
+/* Night: the same places after dark, lit by the moon and by lanterns.
+   Only colors, scene art and lights change here; layout and type stay in design.css.
+   The art in /scene/night is the day art regraded, so every edge falls on the same pixel. */
+
+.firefly,
+.theme-lantern { display: none; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --action: #b93e2b;
+  --action-shade: #8a2a1c;
+  --action-hover: #c94a35;
+  --wood: #45301f;
+  --paper: #2c231c;
+  --paper-shade: #1f1813;
+  --paper-hover: #5d4833;
+  --button: #4b3a2a;
+  --button-shade: #35281d;
+  --ink: #fbebcb;
+  --ink-soft: #d3c1a0;
+  --outline: #140d08;
+  --sky: #111934;
+
+  /* Detail pages */
+  --paper-bright: #33291f;
+  --paper-warm: #3a2e23;
+  --paper-deep: #463829;
+  --ink-muted: #cbb997;
+  --ink-body: #efdfbf;
+  --ink-kicker: #d3c1a0;
+  --leaf-dark: #b9d68c;
+  --leaf-tint: #2f3a25;
+  --sky-tint: #263648;
+  --sun-tint: #47331f;
+  --plum-tint: #3b2f42;
+  --line: rgba(251, 235, 203, 0.2);
+  --border: 1.5px solid rgba(251, 235, 203, 0.26);
+  --border-quiet: 1.5px solid rgba(251, 235, 203, 0.16);
+  --field: #232c33;
+  --field-deep: #33291f;
+  --plank: url("/scene/night/wood.webp") 0 0 / 720px 240px padding-box;
+  --frame: url("/scene/night/frame.webp") 0 0 / 720px 120px border-box;
+
+  --lantern: url("/scene/night/lantern.png");
+  --glow: radial-gradient(closest-side, rgb(255 186 92 / 0.42), rgb(255 170 80 / 0.16) 45%, transparent);
+}
+
+:root[data-theme="dark"] {
+  & ::selection { background: rgb(244 188 90 / 0.35); }
+
+  /* ── Materials ── */
+  & .wood,
+  & .page-hut::before,
+  & :is(.page-hut, .page-world[data-world="hut"]) .foot { background-image: url("/scene/night/wood.png"); }
+  & .button-secondary { box-shadow: var(--edge), inset 0 calc(-2 * var(--u)) 0 var(--button-shade); }
+  & .filter[aria-pressed="true"] { background: var(--current); box-shadow: var(--edge), inset 0 calc(2 * var(--u)) 0 var(--current-shade); }
+  & .link:hover { color: var(--current); }
+  & .category::before { background: #86b56a; }
+  & .category[data-category="organization"]::before { background: #6fb0d6; }
+  & .category[data-category="volunteering"]::before { background: #e8944a; }
+  & .media-dialog {
+    background:
+      linear-gradient(var(--paper), var(--paper)) padding-box,
+      var(--wood) url("/scene/night/wood.png") 0 0 / calc(160 * var(--u)) calc(24 * var(--u)) border-box;
+  }
+  & .media-dialog::backdrop { background: rgb(8 10 20 / 0.86); }
+
+  /* Logos are drawn for light paper, so they keep a small plate of it */
+  & .entry-logo { padding: 6px; background: #fff; mix-blend-mode: normal; }
+  & .entry-logo[data-fit="cover"] { padding: 0; }
+  & .detail-mark { color: #385a1c; }
+  & .tech-chip img:is([src$="/github.svg"], [src$="/nextdotjs.svg"], [src$="/linux.svg"], [src$="/gnubash.svg"]) { filter: invert(1); }
+  & .tech-chip img:is([src$="/openjdk.svg"], [src$="/django.svg"], [src$="/wireshark.svg"]) { filter: brightness(0) invert(0.92) sepia(0.25); }
+  & .tech-chip img[src$="/postgresql.svg"] { filter: brightness(1.9); }
+  & .theme-lantern { display: inline; }
+  & .theme-moon { display: none; }
+  & .btn-paper { color: var(--ink); background: var(--button); }
+  & .btn-paper:hover { background: var(--paper-hover); }
+
+  /* ── Home ── */
+  & .land-art,
+  & .wt-scene { content: url("/scene/night/landscape.webp"); }
+  & .cloud-a { content: url("/scene/night/cloud-large.png"); }
+  & .cloud-b { content: url("/scene/night/cloud-small.png"); }
+  & .home-scene::before,
+  & .home-scene::after,
+  & .page-tree::before,
+  & .page-tree::after { content: ""; position: absolute; pointer-events: none; image-rendering: pixelated; }
+  & .home-scene { isolation: isolate; }
+  & .home-scene::before {
+    z-index: 1;
+    inset: 0 0 calc(210 * var(--s));
+    background: url("/scene/night/stars.png") 50% 0 / calc(240 * var(--s)) calc(160 * var(--s));
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  & .home-scene::after {
+    right: 13%;
+    top: calc(var(--nav-height) + 54px);
+    width: calc(26 * var(--s));
+    aspect-ratio: 1;
+    background: url("/scene/night/moon.png") 0 0 / 100% 100%;
+    filter: drop-shadow(0 0 14px rgb(255 240 205 / 0.35)) drop-shadow(0 0 46px rgb(190 205 250 / 0.4));
+  }
+  & :is(.kite, .flock) { display: none; }
+  & .glint path { fill: #dfe8ff; }
+  & .firefly {
+    display: block;
+    width: var(--s);
+    height: var(--s);
+    background: #ffe08a;
+    box-shadow: 0 0 calc(3 * var(--s)) var(--s) rgb(255 205 95 / 0.45);
+    animation: firefly 5.2s steps(26) infinite;
+  }
+
+  /* ── Experience: a lantern on every branch ── */
+  & .page-tree { background: linear-gradient(#111934 0, #1b2647 420px, #26345a 1000px, #2a3a58 1700px, #26383f 100%); }
+  & .page-tree > main { position: relative; z-index: 1; }
+  & .page-tree::before {
+    inset: 0 0 auto;
+    height: 1100px;
+    background: url("/scene/night/stars.png") 50% 0 / calc(240 * var(--u)) calc(160 * var(--u));
+    mask-image: linear-gradient(#000 40%, transparent);
+  }
+  & .page-tree::after {
+    top: calc(var(--nav-height) + 36px);
+    right: max(24px, 50% - 540px);
+    width: calc(26 * var(--u));
+    aspect-ratio: 1;
+    background: url("/scene/night/moon.png") 0 0 / 100% 100%;
+    filter: drop-shadow(0 0 14px rgb(255 240 205 / 0.35)) drop-shadow(0 0 46px rgb(190 205 250 / 0.4));
+  }
+  & .tree-trunk { background-image: url("/scene/night/trunk.png"); }
+  & .tree-canopy { content: url("/scene/night/canopy.png"); }
+  & .tree-branch { background-image: url("/scene/night/branch-left.png"); }
+  & .tree-item:nth-child(even) .tree-branch { background-image: url("/scene/night/branch-right.png"); }
+  & .tree-leaves::before { background: #42574a; box-shadow: var(--u) var(--u) 0 #2c4038; }
+  & .tree-leaves::after { background: #4d6250; }
+  & .tree-swing::before {
+    content: "";
+    position: absolute;
+    top: calc(-14 * var(--u));
+    right: calc(35 * var(--u));
+    width: calc(76 * var(--u));
+    height: calc(76 * var(--u));
+    background:
+      var(--lantern) 50% calc(28 * var(--u)) / calc(13 * var(--u)) calc(20 * var(--u)) no-repeat,
+      var(--glow);
+    image-rendering: pixelated;
+    pointer-events: none;
+    animation: lamp 4.6s ease-in-out infinite;
+  }
+  & .tree-item:nth-child(even) .tree-swing::before { right: auto; left: calc(35 * var(--u)); animation-delay: -2.1s; }
+  & .tree-swing > .board-card { position: relative; }
+
+  /* ── The ground, with a lantern on each side ── */
+  & .foot { background-image: url("/scene/night/soil.png"); }
+  & .foot::before { background-image: url("/scene/night/ground.png"); }
+  & :is(.page-tree, .page-world[data-world="tree"]) .foot::after {
+    content: "";
+    position: absolute;
+    left: max(12px, 50% - 584px);
+    right: max(12px, 50% - 584px);
+    top: calc(-76 * var(--u));
+    height: calc(76 * var(--u));
+    background:
+      url("/scene/night/lantern-post.png") calc(16 * var(--u)) 100% / calc(24 * var(--u)) calc(58 * var(--u)) no-repeat,
+      radial-gradient(circle calc(34 * var(--u)) at calc(33 * var(--u)) calc(35 * var(--u)), rgb(255 186 92 / 0.42), rgb(255 170 80 / 0.14) 50%, transparent);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  /* ── Projects: the hut by lamplight ── */
+  & .page-hut { background-color: #4b3823; background-image: url("/scene/night/weave.png"); }
+  & .page-hut > main::before,
+  & .page-hut > main::after { background-image: url("/scene/night/bamboo.png"); }
+  & .ctf-rail { background-image: url("/scene/night/bamboo-horizontal.png"); box-shadow: 0 var(--u) 0 #2c2115, 0 calc(-1 * var(--u)) 0 #2c2115; }
+  /* Two lanterns on ropes from the beam, and the light they throw on the wall */
+  & .page-hut::after,
+  & .page-world[data-world="hut"] .world-head::after {
+    content: "";
+    position: absolute;
+    top: calc(5 * var(--u));
+    right: max(0px, 50% - 584px);
+    width: calc(150 * var(--u));
+    height: calc(150 * var(--u));
+    background:
+      url("/scene/night/lantern-rope.png") calc(50 * var(--u)) calc(-34 * var(--u)) / calc(13 * var(--u)) calc(110 * var(--u)) no-repeat,
+      url("/scene/night/lantern-rope.png") calc(98 * var(--u)) calc(-12 * var(--u)) / calc(13 * var(--u)) calc(110 * var(--u)) no-repeat,
+      radial-gradient(circle calc(46 * var(--u)) at calc(56.5 * var(--u)) calc(66 * var(--u)), rgb(255 186 92 / 0.34), rgb(255 170 80 / 0.12) 50%, transparent),
+      radial-gradient(circle calc(46 * var(--u)) at calc(104.5 * var(--u)) calc(88 * var(--u)), rgb(255 186 92 / 0.34), rgb(255 170 80 / 0.12) 50%, transparent);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  /* ── Detail pages ── */
+  & .page-world[data-world="tree"] { background: linear-gradient(#111934 0, #1b2647 420px, #26345a 860px, #263a48 1280px); }
+  & .page-world[data-world="tree"]::before {
+    background:
+      url("/scene/night/moon.png") calc(50% + 480px) 150px / calc(26 * var(--u)) calc(26 * var(--u)) no-repeat,
+      url("/scene/night/cloud-a.webp") calc(50% - 752px) 300px / 400px 148px no-repeat,
+      url("/scene/night/cloud-a.webp") calc(50% + 720px) 420px / 400px 148px no-repeat,
+      url("/scene/night/cloud-b.webp") calc(50% - 684px) 120px / 260px 96px no-repeat,
+      url("/scene/night/stars.png") 50% calc(-56 * var(--u)) / calc(240 * var(--u)) calc(160 * var(--u)) repeat-x;
+    image-rendering: pixelated;
+  }
+  & .page-world[data-world="tree"] .world-ground { background-image: url("/scene/night/meadow.webp"); }
+  & .page-world[data-world="tree"] .world-ground::before {
+    background-image: url("/scene/night/meadow-edge.webp"), url("/scene/night/trees-near.webp"), url("/scene/night/trees-far.webp");
+  }
+  & .page-world[data-world="tree"] .world-ground::after {
+    background-image: url("/scene/night/corner-left.webp"), url("/scene/night/corner-right.webp");
+  }
+  & .page-world[data-world="hut"] {
+    --field-deep: #4c3b2a;
+    --line: rgba(251, 235, 203, 0.22);
+    background-color: #4b3823;
+    background-image: url("/scene/night/weave.webp");
+  }
+  & .page-world[data-world="hut"][data-compact] {
+    background-image: linear-gradient(rgb(38 28 20 / 0.55) 0 0), url("/scene/night/weave.webp");
+  }
+  & .page-world[data-world="hut"]::before {
+    background-image: url("/scene/night/beam.webp"), url("/scene/night/post.webp"), url("/scene/night/post.webp");
+  }
+  & .page-world[data-world="hut"] .world-ground::before { background-image: url("/scene/night/beam.webp"); }
+  /* Moonlight through the window bars */
+  & .page-world[data-world="hut"] .world-head::before {
+    background: repeating-linear-gradient(90deg, #b9cbf5 0 44px, transparent 44px 52px);
+    opacity: 0.13;
+  }
+
+  /* ── Page change: night sky instead of morning haze ── */
+  & .wt-cloud-bank { background: radial-gradient(ellipse at 50% 50%, rgb(60 76 122 / 0.78) 0%, rgb(42 56 98 / 0.45) 48%, transparent 76%); }
+  & .wt-sunwash { background: radial-gradient(circle at 50% 46%, rgb(50 64 106 / 0.36) 0%, rgb(27 38 71 / 0.62) 64%, rgb(17 25 52 / 0.8) 100%); }
+}
+
+@media (max-width: 900px) {
+  :root[data-theme="dark"] .tree-swing::before { content: none; }
+}
+@media (max-width: 1000px) {
+  :root[data-theme="dark"] .page-hut::after,
+  :root[data-theme="dark"] .page-world[data-world="hut"] .world-head::after { content: none; }
+}
+/* On phones the moon is small and sits beside the first line of the title */
+@media (max-width: 760px) {
+  :root[data-theme="dark"] :is(.home-scene, .page-tree)::after { top: calc(var(--nav-height) + 30px); right: 24px; width: calc(16 * var(--u)); }
+}
+
+@keyframes firefly {
+  0%, 100% { opacity: 0; transform: none; }
+  25% { opacity: 1; transform: translate(calc(5 * var(--s)), calc(-4 * var(--s))); }
+  55% { opacity: 0.25; transform: translate(calc(9 * var(--s)), calc(1 * var(--s))); }
+  75% { opacity: 1; transform: translate(calc(3 * var(--s)), calc(5 * var(--s))); }
+}
+@keyframes lamp { 50% { opacity: 0.86; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .firefly,
+  :root[data-theme="dark"] .tree-item .tree-swing::before { animation: none; }
+}

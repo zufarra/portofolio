@@ -107,7 +107,11 @@ class NatureAudioEngine {
       const scheduleBird = () => {
         if (!this.running || !this.ctx || !this.master) return;
         if (this.ctx.state === "running") {
-          this.playBirdChirp(this.ctx, this.master);
+          if (document.documentElement.dataset.theme === "dark") {
+            this.playCricket(this.ctx, this.master);
+          } else {
+            this.playBirdChirp(this.ctx, this.master);
+          }
         }
         this.chirpTimer = window.setTimeout(scheduleBird, 2600 + Math.random() * 4400);
       };
@@ -158,6 +162,27 @@ class NatureAudioEngine {
       osc.start(t);
       osc.stop(t + 0.12);
     }
+  }
+
+  /** Night: a cricket's trill, a few quick pulses on one high note. */
+  private playCricket(ctx: AudioContext, dest: GainNode) {
+    const start = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 4100 + Math.random() * 350;
+    gain.gain.setValueAtTime(0, start);
+    const pulses = 9 + Math.floor(Math.random() * 8);
+    for (let i = 0; i < pulses; i++) {
+      const t = start + i * 0.055 + Math.floor(i / 3) * 0.09;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.022, t + 0.012);
+      gain.gain.linearRampToValueAtTime(0, t + 0.042);
+    }
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(start);
+    osc.stop(start + pulses * 0.055 + Math.ceil(pulses / 3) * 0.09 + 0.1);
   }
 
   private playBambooNote(ctx: AudioContext, dest: GainNode) {
@@ -284,25 +309,25 @@ export function NatureAudioToggle({ disabled }: { disabled?: boolean }) {
   };
 
   const isPlaying = state === "playing";
-  const label = state === "paused" ? "sound" : "sound on";
 
   return (
     <button
       type="button"
-      className="audio-btn"
+      className="nav-item nav-sound"
       data-playing={isPlaying || undefined}
-      aria-pressed={isPlaying}
-      aria-label={isPlaying ? "Pause nature ambience" : "Play nature ambience"}
       title={isPlaying ? "Pause nature sound" : "Play nature sound"}
       disabled={disabled}
       onClick={() => void toggle()}
     >
-      <span className="audio-bars" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      <span className="audio-label">{label}</span>
+      <svg viewBox="0 0 11 9" shapeRendering="crispEdges" fill="currentColor" aria-hidden="true">
+        <path d="M0 3h2v-1h1v-1h1v-1h1v9h-1v-1h-1v-1h-1v-1h-2z" />
+        {state === "paused" ? (
+          <path d="M6 2h1v1h1v1h1v-1h1v-1h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1v-1h-1v1h-1v1h-1v-1h1v-1h1v-1h-1v-1h-1z" />
+        ) : (
+          <path d="M6 3h1v3h-1zM7 1h1v1h1v1h1v3h-1v1h-1v1h-1v-1h1v-1h1v-3h-1v-1h-1z" />
+        )}
+      </svg>
+      <span className="sr-only">{state === "paused" ? "Sound off" : "Sound on"}</span>
     </button>
   );
 }

@@ -1,36 +1,25 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Pixelify_Sans, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Jersey_15 } from "next/font/google";
+import { themeScript } from "@/components/theme-toggle.script";
 import { SiteHeader } from "@/components/site-shell";
 import { WorldTransitionProvider } from "@/components/world-transition";
 import { absoluteUrl, siteUrl } from "@/lib/site";
-import { profile } from "@/lib/portfolio";
+import { profile } from "@/lib/editorial-content";
 import "./globals.css";
+import "./design.css";
+import "./night.css";
 
-const pixelifySans = Pixelify_Sans({
+const jersey = Jersey_15({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-pixel",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-heading",
+  weight: "400",
+  variable: "--font-jersey",
   display: "swap",
 });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  weight: ["400", "600"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -63,17 +52,12 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const fontVars = [
-    pixelifySans.variable,
-    spaceGrotesk.variable,
-    dmSans.variable,
-    jetbrainsMono.variable,
-  ].join(" ");
-
   return (
-    <html lang="en" className={fontVars}>
+    <html lang="en" suppressHydrationWarning className={`${jersey.variable} ${dmSans.variable}`}>
       <head>
-        <link rel="preload" as="image" href="/scene/hero-2x.webp" />
+        {/* Runs before the first paint, so a saved night never flashes as day. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <link rel="preload" as="image" href="/scene/landscape.webp" />
       </head>
       <body id="top">
         <a className="skip-link" href="#main">

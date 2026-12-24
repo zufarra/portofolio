@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 const origin = (process.argv[2] || "http://127.0.0.1:4174").replace(/\/$/, "");
-const experienceIds = ["bni-ai-researcher-intern","ui-teaching-assistant","ristek-netsos-member","fuki-internal-control","fuki-hrd","toska-socialization-coordinator","siwak-ng-project-officer","pekan-ristek-problem-setter","bobol-ristek-problem-setter","compfest-sponsorship-expert","ddp0-mentor","betis-quantitative-tutor","toska-socialization-staff"];
-const routes = ["/", "/projects", "/projects/excel-generator", "/projects/udehnih", "/projects/sovita-mobile", "/projects/sovita-web", ...experienceIds.map(id=>`/experience/${id}`)];
-const absent = ["/notes", "/notes/", "/notes/unknown", "/projects/unknown", "/experience/unknown", "/unknown-route"];
+const experienceIds = ["bni-ai-researcher-intern","ui-teaching-assistant","ristek-netsos-member","toska-socialization-coordinator","siwak-ng-project-officer","compfest-sponsorship-expert","ddp0-mentor","betis-quantitative-tutor","toska-socialization-staff"];
+const routes = ["/", "/experience", "/projects", "/projects/excel-generator", "/projects/raise", "/projects/udehnih", "/projects/sobat-tani", "/projects/si-kecil", "/projects/sovita-mobile", ...experienceIds.map(id=>`/experience/${id}`)];
+const absent = ["/notes", "/notes/", "/notes/unknown", "/projects/unknown", "/projects/sovita-web", "/experience/unknown", "/unknown-route"];
 const pages = new Map();
-const fetchPage = async path => {
-  const response = await fetch(origin + path, {redirect:"manual", signal:AbortSignal.timeout(15000)});
+const fetchPage = async (path, redirect = "manual") => {
+  const response = await fetch(origin + path, {redirect, signal:AbortSignal.timeout(15000)});
   return {status:response.status, body:await response.text(), headers:response.headers};
 };
 for (const path of routes) {
@@ -17,16 +17,15 @@ for (const path of routes) {
   assert.doesNotMatch(result.body, /href="(?:[^"?#]*\/notes(?:[/?#"]))/);
   assert.doesNotMatch(result.body, />View CV</);
   assert.match(result.body, /mailto:zufarromli@gmail\.com/);
-  assert.match(result.body, /https:\/\/github\.com\/zufarra/);
   assert.match(result.body, /https:\/\/www\.linkedin\.com\/in\/zufar-romli-amri\//);
   assert.match(result.body, /name="robots" content="noindex/);
   pages.set(path,result.body);
   console.log(`PASS ${path}: HTTP 200, semantic content, real contacts, no empty actions`);
 }
 for (const path of absent) {
-  const result = await fetchPage(path);
-  assert.equal(result.status, 404, `${path}: expected a direct HTTP 404`);
-  assert.match(result.body, /This path ends here/);
+  const result = await fetchPage(path, "follow"); // Next.js first drops the trailing slash
+  assert.equal(result.status, 404, `${path}: expected HTTP 404`);
+  assert.match(result.body, /This path doesn(?:'|&#x27;)t go anywhere/);
 }
 console.log(`PASS ${absent.length} missing routes: branded HTTP 404`);
 const titles = [...pages.values()].map(body => body.match(/<title>(.*?)<\/title>/s)?.[1]);

@@ -1,11 +1,12 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Native lazy images keep local documentation simple. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PortfolioMedia } from "@/lib/editorial-content";
 import { mediaSource } from "@/lib/media";
+import { Button } from "./button";
 import { Icon } from "./icons";
 
-type Layout = "grid" | "collage" | "single" | "phones";
+type Layout = "grid" | "collage" | "single" | "phones" | "slides" | "screens";
 
 const FULL = "(max-width: 1100px) 92vw, 1012px";
 // Wider than the frame itself: 4:3 frames crop wide photos, which are then drawn larger.
@@ -15,6 +16,8 @@ const PHONE = "(max-width: 900px) 46vw, 320px";
 /** Display width of a frame, matching the .gallery grids in globals.css. */
 function frameSizes(layout: Layout, count: number, index: number) {
   if (layout === "phones") return PHONE;
+  if (layout === "slides") return HALF;
+  if (layout === "screens") return "(max-width: 860px) 88vw, 760px";
   if (layout === "single" || count === 1) return FULL;
   const leads = index === 0 && ((layout === "collage" && count === 3) || (layout === "grid" && count === 7));
   return leads || (layout === "collage" && count > 3) ? FULL : HALF;
@@ -66,6 +69,7 @@ function Frame({
           />
         </button>
       )}
+      {item.title && <figcaption>{item.title}</figcaption>}
     </figure>
   );
 }
@@ -85,6 +89,8 @@ export function MediaGallery({
   const [failed, setFailed] = useState<string[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [slide, setSlide] = useState(0);
   const isOpen = selected !== null;
 
   useEffect(() => {
@@ -104,23 +110,77 @@ export function MediaGallery({
   const close = () => setSelected(null);
   const active = selected === null ? undefined : items[selected];
   const shown = items.slice(0, thumbnailLimit ?? items.length);
+  const frames = shown.map((item, index) => (
+    <Frame
+      key={item.src}
+      item={item}
+      index={index}
+      sizes={frameSizes(layout, shown.length, index)}
+      failed={failed.includes(item.src)}
+      onFail={() => setFailed((current) => [...current, item.src])}
+      onOpen={(el) => {
+        trigger.current = el;
+        setSelected(index);
+      }}
+    />
+  ));
+  const sliding = layout === "slides" || layout === "screens";
+  const phones = shown.every((item) => item.frame === "phone");
+  // Small screenshots stay small, so they are never drawn larger than they are.
+  const slideWidth = phones ? 250 : Math.min(760, ...shown.map((item) => Math.round((item.width ?? 760) / 1.25) + 32));
+  const step = (element: HTMLElement) => {
+    const [first, second] = element.children as unknown as HTMLElement[];
+    return second ? second.offsetLeft - first.offsetLeft : element.clientWidth;
+  };
+  const move = (direction: 1 | -1) => {
+    const element = track.current;
+    if (!element) return;
+    const at = element.scrollLeft / step(element);
+    const index = direction > 0 ? Math.floor(at + 0.05) + 1 : Math.ceil(at - 0.05) - 1;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollTo({ left: index * step(element), behavior: still ? "instant" : "smooth" });
+  };
 
   return (
     <div className="gallery" data-layout={layout} data-count={shown.length}>
-      {shown.map((item, index) => (
-        <Frame
-          key={item.src}
-          item={item}
-          index={index}
-          sizes={frameSizes(layout, shown.length, index)}
-          failed={failed.includes(item.src)}
-          onFail={() => setFailed((current) => [...current, item.src])}
-          onOpen={(el) => {
-            trigger.current = el;
-            setSelected(index);
-          }}
-        />
-      ))}
+      {sliding ? (
+        <>
+          <div
+            ref={track}
+            className="slides"
+            style={layout === "screens" ? ({ "--slide": `${slideWidth}px` } as CSSProperties) : undefined}
+            onScroll={(event) => {
+              const element = event.currentTarget;
+              const end = element.scrollLeft + element.clientWidth >= element.scrollWidth - 2;
+              setSlide(end ? shown.length - 1 : Math.round(element.scrollLeft / step(element)));
+            }}
+          >
+            {frames}
+          </div>
+          {shown.length > 1 && (
+            <div className="slides-nav" role="group" aria-label={`${label} slides`}>
+              <button type="button" aria-label="Previous photo" disabled={slide === 0} onClick={() => move(-1)}>
+                <Icon name="arrow" size={18} style={{ transform: "rotate(180deg)" }} />
+              </button>
+              {!(phones && layout === "screens") && (
+                <span className="small" aria-live="polite">
+                  {slide + 1} / {shown.length}
+                </span>
+              )}
+              <button
+                type="button"
+                aria-label="Next photo"
+                disabled={slide === shown.length - 1}
+                onClick={() => move(1)}
+              >
+                <Icon name="arrow" size={18} />
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        frames
+      )}
 
       <dialog
         ref={dialog}
@@ -142,14 +202,14 @@ export function MediaGallery({
       >
         <div className="viewer-toolbar">
           <span>
-            {label}
+            {active?.title ?? label}
             {items.length > 1 && selected !== null
               ? ` · ${selected + 1} / ${items.length}`
               : ""}
           </span>
-          <button autoFocus onClick={close} aria-label="Close image viewer">
-            <Icon name="close" />
-          </button>
+          <Button variant="secondary" autoFocus onClick={close} aria-label="Close image viewer">
+            Close
+          </Button>
         </div>
         {active &&
           (failed.includes(active.src) ? (
@@ -163,16 +223,15 @@ export function MediaGallery({
           ))}
         {items.length > 1 && selected !== null && (
           <div className="viewer-controls">
-            <button
-              onClick={() =>
-                setSelected((selected - 1 + items.length) % items.length)
-              }
+            <Button
+              variant="secondary"
+              onClick={() => setSelected((selected - 1 + items.length) % items.length)}
             >
               Previous image
-            </button>
-            <button onClick={() => setSelected((selected + 1) % items.length)}>
+            </Button>
+            <Button variant="secondary" onClick={() => setSelected((selected + 1) % items.length)}>
               Next image
-            </button>
+            </Button>
           </div>
         )}
       </dialog>

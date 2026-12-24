@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { achievements } from "@/lib/editorial-content";
 import { ExperienceList } from "@/components/experience-list";
-import { HonorCard } from "@/components/achievement-card";
-import { PageWorld } from "@/components/page-world";
+import { Award } from "@/components/achievement-card";
+import { Board } from "@/components/board";
+import { SiteFooter } from "@/components/site-shell";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,32 +16,27 @@ export const metadata: Metadata = {
 
 export default function ExperiencePage() {
   return (
-    <PageWorld
-      world="tree"
-      header={
-        <>
-          <p className="scenic-kicker">experience</p>
-          <h1>Where I&apos;ve worked, taught, and helped out</h1>
-        </>
-      }
-      ground={
-        <section id="achievements" aria-labelledby="achievements-title">
-          <div className="section-head">
-            <p className="kicker">achievements</p>
-            <h2 id="achievements-title">Competitions &amp; awards</h2>
-          </div>
-
-          <div className="honor-grid">
-            {achievements.map((item, idx) => (
-              <HonorCard key={item.id} achievement={item} index={idx} />
-            ))}
-          </div>
-        </section>
-      }
-    >
-      <section aria-label="Experience list">
-        <ExperienceList />
-      </section>
-    </PageWorld>
+    <div className="page page-tree">
+      <main id="main">
+        <div className="wrap">
+          <h1 className="title-page">Where I&apos;ve contributed</h1>
+        </div>
+        <ExperienceList>
+          <section id="achievements" className="awards" aria-labelledby="achievements-title">
+            <Board>
+              <h2 id="achievements-title" className="title-m">
+                Selected Achievements
+              </h2>
+              <div className="awards-grid">
+                {achievements.map((item) => (
+                  <Award key={item.id} achievement={item} />
+                ))}
+              </div>
+            </Board>
+          </section>
+        </ExperienceList>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

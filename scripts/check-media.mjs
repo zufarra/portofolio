@@ -10,7 +10,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 try{
   const page=await browser.newPage({viewport:{width:900,height:800}});
   await page.setContent('<html lang="en"><head><title>Isolated gallery tests</title></head><body><div id="root"></div></body></html>');
-  await page.addStyleTag({content:(await readFile('app/globals.css','utf8')).replace('@import "tailwindcss";','')});
+  await page.addStyleTag({content:(await readFile('app/globals.css','utf8')).replace('@import "tailwindcss";','')+await readFile('app/design.css','utf8')});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   await page.getByRole('button',{name:'Enlarge: Test document A'}).click();
   const dialog=page.getByRole('dialog');assert.equal(await dialog.isVisible(),true);

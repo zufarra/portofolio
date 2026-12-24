@@ -33,11 +33,11 @@ function resolveCamera(href: string): CameraTarget {
   }
   if (clean.startsWith("/experience")) {
     // Fly smoothly into the wooden village hut on the left rice terrace
-    return { origin: "19% 63%", dir: "in" };
+    return { origin: "24% 74%", dir: "in" };
   }
   if (clean.startsWith("/projects")) {
     // Rise smoothly toward the sunlit highland clouds & right terrace workshop
-    return { origin: "74% 34%", dir: "clouds" };
+    return { origin: "65% 52%", dir: "clouds" };
   }
   return { origin: "50% 50%", dir: "in" };
 }
@@ -138,7 +138,7 @@ export function WorldTransitionProvider({
           className="wt-camera"
           style={{ transformOrigin: camera.origin }}
         >
-          <img src="/scene/hero-2x.webp" alt="" className="wt-scene" />
+          <img src="/scene/landscape.webp" alt="" className="wt-scene" />
         </div>
         <div className="wt-clouds">
           <span className="wt-cloud-bank wt-cloud-left" />

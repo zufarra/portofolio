@@ -16,6 +16,8 @@ export type PortfolioMedia = {
   caption?: string;
   /** "browser" draws a small browser window; "phone" renders a tall mobile screen showcase frame. */
   frame?: "photo" | "browser" | "phone";
+  /** Short name shown under the image in slides. */
+  title?: string;
   /** Optional CSS object-position override for cropped thumbnails (e.g. "center 85%"). */
   position?: string;
   width?: number;
@@ -127,6 +129,7 @@ export type PortfolioExperience = {
   organization: string;
   title: string;
   period: string;
+  location?: string;
   category: ExperienceCategory;
   badge?: string;
   logo?: ExperienceLogo;
@@ -138,9 +141,12 @@ export type PortfolioExperience = {
   subRoles?: ExperienceSubRole[];
   background?: string;
   contributions?: { title: string; detail: string }[];
+  contributionsTitle?: string;
   responsibilities: string[];
   technologies?: Technology[];
+  technologiesTitle?: string;
   researchAreas?: string[];
+  researchAreasTitle?: string;
   teamDescription?: string;
   outcomes?: string[];
   images: PortfolioMedia[];
@@ -180,11 +186,30 @@ const doc = (
   height: size[1],
 });
 
+/** Shown under each app screen in the project slides, by image folder and number. */
+const screenTitles: Record<string, Record<number, string>> = {
+  "excel-generator": { 4: "Landing Page", 5: "Service Overview", 6: "File Upload & Schema", 7: "AI Reasoning Steps", 8: "Result & Download", 9: "Chat Refinement" },
+  "codex-hackathon": { 3: "Workplace Health Overview", 4: "Employee Monitoring", 5: "Camera Hub", 6: "Recording Archive" },
+  "udehnih": { 3: "Course Catalog", 4: "Course Details", 5: "My Courses", 6: "Tutor Registration", 7: "My Reviews", 8: "My Reports", 9: "Staff Report Dashboard" },
+  "sobat-tani": { 2: "Daily Dashboard", 3: "Untung Tani", 4: "Commodity Price Trend", 5: "Plant Health Result", 6: "Info Tani", 7: "Profile & Help" },
+  "si-kecil": { 2: "Login", 3: "Child Dashboard", 4: "Courses", 5: "Quiz List", 6: "Quiz Question", 7: "Puzzle Pintar", 8: "Student Reports" },
+  "sovita-mobile": { 3: "Welcome", 4: "Home", 5: "Product Details", 6: "Product Reviews", 7: "Add a Review", 8: "Shopping Cart", 9: "Wishlist", 10: "Discussion Forum", 11: "Promotions", 2: "User Profile" },
+};
+
+const withScreenTitles = (items: PortfolioMedia[]) =>
+  items.map((item): PortfolioMedia => {
+    const [, folder, number] = item.src.match(/^\/docs\/([\w-]+)\/(\d+)\.webp$/) ?? [];
+    return { ...item, title: screenTitles[folder]?.[Number(number)] };
+  });
+
+const introduction =
+  "I build software products, explore AI-driven solutions, and tackle cybersecurity challenges. Currently a final-year Computer Science student at Universitas Indonesia.";
+
 export const profile = {
   ...sourceProfile,
-  headline: "Software engineer · AI researcher · CTF player",
-  introduction:
-    "Computer Science student at Universitas Indonesia. I build web and mobile software, research graph-based AI for financial crime detection at BNI, and play and write CTF challenges with RISTEK.",
+  headline: "Software Engineer · Product Development · Cybersecurity · AI & Data Science",
+  introduction,
+  description: introduction,
 };
 export { education };
 
@@ -236,7 +261,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         { label: "Tech Stack", value: "Django REST Framework, Next.js, TypeScript, Python" },
       ],
       background: {
-        heading: "Enterprise systems need structured data, but source documents rarely come ready for import.",
+        heading: "Enterprise systems need structured data, but source documents rarely come ready for import",
         intro: [
           "In many business workflows, spreadsheets serve as an essential input for enterprise systems. These systems typically require predefined templates with specific columns, field names, data types, and formatting rules.",
           "However, the information needed often comes from various sources, including PDFs, text files, images, and existing spreadsheets. Their structures are rarely consistent, requiring users to manually extract, clean, reorganize, and map information before it can be imported.",
@@ -244,19 +269,19 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         challengesIntro: "This creates several operational challenges:",
         challenges: [
           {
-            title: "Fragmented input formats",
+            title: "Fragmented Input Formats",
             detail: "Information comes from documents with different layouts and structures.",
           },
           {
-            title: "Inconsistent data",
+            title: "Inconsistent Data",
             detail: "Required fields may be missing, misplaced, or represented differently.",
           },
           {
-            title: "Repetitive preparation",
+            title: "Repetitive Preparation",
             detail: "Manual extraction and data mapping make the process time-consuming.",
           },
           {
-            title: "Formatting errors",
+            title: "Formatting Errors",
             detail: "Incorrect structures can lead to unsuccessful data imports.",
           },
         ],
@@ -264,7 +289,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           "The core challenge was to simplify document-to-spreadsheet transformation while allowing users to define their own target structures without manually reconstructing the data.",
       },
       solution: {
-        heading: "An AI-assisted workflow for automated document transformation.",
+        heading: "An AI-assisted workflow for automated document transformation",
         intro: [
           "Excel Generator addresses this challenge by bringing document uploads, schema customization, AI-powered extraction, and spreadsheet generation into a single web application.",
           "Instead of manually reorganizing information, users can upload source documents and describe their desired spreadsheet structure through a chat-based interface. The system then processes the information using an LLM-powered extraction workflow and generates standardized Excel or CSV files.",
@@ -276,15 +301,15 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         },
         capabilities: [
           {
-            title: "Multi-format Upload",
+            title: "Multi-Format Upload",
             detail: "Accepts PDF, TXT, PNG, and XLSX source files.",
           },
           {
-            title: "Chat-based Customization",
+            title: "Chat-Based Customization",
             detail: "Allows users to describe target columns, structures, and mapping rules using natural language.",
           },
           {
-            title: "LLM-powered Transformation",
+            title: "LLM-Powered Transformation",
             detail: "Uses sequential, multi-call inference to extract information based on the requested structure.",
           },
           {
@@ -296,14 +321,14 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
             detail: "Maintains previous extraction sessions and references to generated files for retrieval.",
           },
         ],
-        screens: [
+        screens: withScreenTitles([
           doc("excel-generator", 4, "Excel Generator landing page hero banner", "", [775, 478], "browser"),
           doc("excel-generator", 5, "Excel Generator service features overview", "", [777, 488], "browser"),
           doc("excel-generator", 6, "Excel Generator file upload and schema selection interface", "", [893, 623], "browser"),
           doc("excel-generator", 7, "Excel Generator AI extraction and processing workflow", "", [893, 623], "browser"),
           doc("excel-generator", 8, "Excel Generator output ready view with CSV and Excel download buttons", "", [890, 623], "browser"),
           doc("excel-generator", 9, "Excel Generator chat-based prompt refinement for customizing spreadsheet output", "", [896, 623], "browser"),
-        ],
+        ]),
         steps: [
           { title: "Upload Input", detail: "Users provide source documents in supported formats." },
           {
@@ -311,7 +336,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
             detail: "Users describe the desired columns and mapping rules through the chat interface.",
           },
           {
-            title: "AI-powered Transformation",
+            title: "AI-Powered Transformation",
             detail: "The processing workflow extracts and organizes relevant information using LLM inference.",
           },
           {
@@ -366,7 +391,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         ],
       },
       outcome: {
-        heading: "Delivering a collaborative, AI-assisted document transformation application.",
+        heading: "Delivering a collaborative, AI-assisted document transformation application",
         intro:
           "The project delivered a web application that brings document ingestion, natural-language mapping, AI-assisted extraction, spreadsheet generation, and session history into one workflow.",
         highlights: [
@@ -400,6 +425,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           { name: "Arisha Shaista Aurelya", role: "Developer" },
           { name: "Belva Ghani Abhinaya", role: "Developer" },
           { name: "Mirfak Naufal Pratama Putra", role: "Developer" },
+          { name: "Nayla Farah Nida", role: "Developer" },
         ],
       },
     },
@@ -435,7 +461,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
       subtitle: "Designing a Smarter Agriculture Experience for Indonesian Farmers",
       info: [],
       background: {
-        heading: "Helping farmers navigate production, plant health, and market uncertainty.",
+        heading: "Helping farmers navigate production, plant health, and market uncertainty",
         intro: [
           "Farmers face various challenges throughout their agricultural activities, including unpredictable weather, plant diseases, fluctuating market prices, and limited access to relevant agricultural information. These challenges can affect both farming productivity and income.",
           "To better understand these issues, our team conducted interviews with agricultural stakeholders and a survey involving 23 farmers.",
@@ -470,8 +496,8 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           "The challenge was to design an accessible digital solution that brings relevant agricultural information and practical decision-making support into one platform without overwhelming users with complex interactions.",
       },
       solution: {
-        kicker: "02. solution & approach",
-        heading: "A unified smart agriculture companion designed around farmers' daily needs.",
+        kicker: "02. Solution & approach",
+        heading: "A unified smart agriculture companion designed around farmers' daily needs",
         intro: [
           "We designed Sobat Tani, a mobile application prototype that brings essential agricultural information, intelligent recommendations, and farmer support services into a single platform.",
         ],
@@ -503,14 +529,14 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
               "Provides access to agricultural offices, extension workers, and farmer groups for additional assistance.",
           },
         ],
-        screens: [
+        screens: withScreenTitles([
           { src: "/docs/sobat-tani/2.webp", alt: "Sobat Tani Beranda screen featuring daily weather dashboard, crop planning, and notifications", frame: "phone", width: 430, height: 1240 },
           { src: "/docs/sobat-tani/3.webp", alt: "Sobat Tani Untung Tani screen showing farming calculator, WhatsApp community, commodity price trends, and market recommendations", frame: "phone", width: 430, height: 1183 },
           { src: "/docs/sobat-tani/4.webp", alt: "Sobat Tani commodity price trend detail screen with interactive chart and price statistics", frame: "phone", width: 430, height: 1235 },
           { src: "/docs/sobat-tani/5.webp", alt: "Sobat Tani Deteksi Pintar AI plant health diagnosis screen with preventive recommendations", frame: "phone", width: 430, height: 932 },
           { src: "/docs/sobat-tani/6.webp", alt: "Sobat Tani Info Tani screen with partnership banners, agricultural articles, and educational videos", frame: "phone", width: 430, height: 1398 },
           { src: "/docs/sobat-tani/7.webp", alt: "Sobat Tani Profil and Bantuan screen with farmer preferences, location, and nearest agricultural contacts", frame: "phone", width: 430, height: 1034 },
-        ],
+        ]),
         stepsHeading: "Design Approach",
         approachIntro: [
           "We applied the Design Thinking methodology through five stages: Empathize, Define, Ideate, Prototype, and Test.",
@@ -554,7 +580,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         ],
       },
       outcome: {
-        heading: "Evaluating a farmer-centered design through usability testing.",
+        heading: "Evaluating a farmer-centered design through usability testing",
         intro:
           "The project resulted in a high-fidelity mobile application prototype covering five major areas of agricultural support.",
         introParagraphs: [
@@ -628,7 +654,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
       subtitle: "Designing a Connected Learning Experience for Early Childhood Education",
       info: [],
       background: {
-        heading: "Bridging the gap between children's learning experiences at school and at home.",
+        heading: "Bridging the gap between children's learning experiences at school and at home",
         intro: [
           "Early childhood development requires consistent support from both parents and teachers. However, maintaining effective learning experiences and monitoring children's progress can be challenging.",
           "Parents often have limited time to supervise their children's development, while PAUD teachers face considerable administrative workloads, particularly when preparing student progress reports. Meanwhile, conventional learning methods may struggle to maintain children's attention and engagement.",
@@ -656,8 +682,8 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           "The challenge was to design an integrated and accessible platform that combines interactive learning, progress monitoring, and parent-teacher collaboration into a simple and engaging experience.",
       },
       solution: {
-        kicker: "02. solution & approach",
-        heading: "An integrated learning platform designed for children, parents, and teachers.",
+        kicker: "02. Solution & approach",
+        heading: "An integrated learning platform designed for children, parents, and teachers",
         intro: [
           "We designed SI Kecil, a mobile application prototype that combines interactive educational activities with progress monitoring and parent-teacher connectivity.",
           "The application introduces two primary user roles: children and companions (parents or teachers), with functionalities tailored to their respective needs.",
@@ -690,7 +716,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
               "Allows educational materials to be downloaded and accessed without a continuous internet connection.",
           },
         ],
-        screens: [
+        screens: withScreenTitles([
           { src: "/docs/si-kecil/2.webp", alt: "SI Kecil login screen for children and companion accounts", frame: "phone", width: 303, height: 657 },
           { src: "/docs/si-kecil/3.webp", alt: "SI Kecil child home dashboard displaying level progress, completed quizzes, courses, and recommended activities", frame: "phone", width: 326, height: 693 },
           { src: "/docs/si-kecil/4.webp", alt: "SI Kecil interactive learning courses grouped by age, interest, and offline downloads", frame: "phone", width: 244, height: 520 },
@@ -698,7 +724,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           { src: "/docs/si-kecil/6.webp", alt: "SI Kecil interactive visual quiz question screen", frame: "phone", width: 347, height: 759 },
           { src: "/docs/si-kecil/7.webp", alt: "SI Kecil Puzzle Pintar gamified learning map with star rewards", frame: "phone", width: 430, height: 1222 },
           { src: "/docs/si-kecil/8.webp", alt: "SI Kecil automated student progress report list for parents and teachers", frame: "phone", width: 329, height: 530 },
-        ],
+        ]),
         stepsHeading: "Design Approach",
         approachIntro: [
           "We applied a user-centered design process, beginning with Value Proposition Canvas development and interviews with parents and PAUD teachers to understand their needs and challenges.",
@@ -743,7 +769,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         ],
       },
       outcome: {
-        heading: "Evaluating an integrated learning experience through user testing.",
+        heading: "Evaluating an integrated learning experience through user testing",
         intro:
           "The project resulted in a high-fidelity mobile application prototype integrating children's learning activities, progress reporting, and parent-teacher connectivity.",
         introParagraphs: [
@@ -824,7 +850,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
       subtitle: "AI-Powered Cumulative Exposure Assessment for Occupational Disease Prevention",
       info: [],
       background: {
-        heading: "Making occupational health risks more visible through continuous monitoring.",
+        heading: "Making occupational health risks more visible through continuous monitoring",
         intro: [
           "Occupational diseases remain a significant workplace health concern, yet many cases go unrecognized or are reported too late. Traditional workplace safety monitoring often focuses on identifying immediate hazards, making it difficult to understand the cumulative ergonomic exposure workers experience throughout their daily activities.",
           "Prolonged exposure to improper working postures can contribute to long-term occupational health risks. Without continuous monitoring and structured exposure assessment, safety teams may struggle to identify workers who require early preventive intervention.",
@@ -833,8 +859,8 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           "The challenge was to develop a solution that could move beyond isolated posture observations by connecting workers' daily activities with cumulative exposure assessment and actionable safety insights.",
       },
       solution: {
-        kicker: "02. solution & approach",
-        heading: "From posture monitoring to cumulative ergonomic risk awareness.",
+        kicker: "02. Solution & approach",
+        heading: "From posture monitoring to cumulative ergonomic risk awareness",
         intro: [
           "We developed RAISE (Risk Awareness and Intelligent Safety Evaluation), an AI-powered workplace safety prototype designed to help Health, Safety, and Environment (HSE) officers identify and assess ergonomic exposure more systematically.",
           "The solution combines computer vision and exposure analysis to transform workers' posture observations into information that can support preventive decision-making.",
@@ -842,7 +868,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         capabilitiesHeading: "Key Capabilities",
         capabilities: [
           {
-            title: "Real-time Posture Monitoring",
+            title: "Real-Time Posture Monitoring",
             detail: "Uses computer vision to monitor workers' body posture during workplace activities.",
           },
           {
@@ -861,12 +887,12 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
               "Provides visual information and alerts to support HSE officers in prioritizing preventive actions.",
           },
         ],
-        screens: [
+        screens: withScreenTitles([
           doc("codex-hackathon", 3, "RAISE Workplace Health Overview dashboard showing cumulative exposure trends and HSE review priorities", "", [1800, 1326], "browser"),
           doc("codex-hackathon", 4, "RAISE employee ergonomic exposure monitoring and individual risk review view", "", [1800, 1125], "browser"),
           doc("codex-hackathon", 5, "RAISE Camera Hub interface for managing workplace posture monitoring camera feeds", "", [1800, 1125], "browser"),
           doc("codex-hackathon", 6, "RAISE recording archive for reviewing workplace posture sessions and exposure logs", "", [1800, 1125], "browser"),
-        ],
+        ]),
         stepsHeading: "Product Approach",
         approachIntro: [
           "The prototype was developed around a workflow that connects camera-based posture monitoring with exposure analysis and dashboard visualization.",
@@ -912,7 +938,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         ],
       },
       outcome: {
-        heading: "Delivering an AI-powered workplace safety prototype within a time-constrained sprint.",
+        heading: "Delivering an AI-powered workplace safety prototype within a time-constrained sprint",
         intro:
           "The project resulted in a functional prototype demonstrating how computer vision and cumulative exposure assessment could be brought together to support occupational disease prevention.",
         resultsHeading: "Project Highlights",
@@ -991,7 +1017,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
       subtitle: "Building an Integrated E-Learning and Course Management Platform",
       info: [],
       background: {
-        heading: "Bringing the essential learning experience into one platform.",
+        heading: "Bringing the essential learning experience into one platform",
         intro: [
           "Online learning platforms need more than just a place to access educational materials. They also require systems to manage course creation, student enrollment, payments, tutor verification, and user support.",
           "Without an integrated workflow, these activities can become fragmented, making course administration and learning management more difficult.",
@@ -1001,8 +1027,8 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           "The main challenge was to build a platform that could support multiple user roles while maintaining consistent workflows, proper access control, and reliable data management across its different modules.",
       },
       solution: {
-        kicker: "02. solution & approach",
-        heading: "An integrated platform for managing the complete course lifecycle.",
+        kicker: "02. Solution & approach",
+        heading: "An integrated platform for managing the complete course lifecycle",
         intro: [
           "Udehnih provides three primary user roles, each with distinct responsibilities and access permissions.",
         ],
@@ -1038,7 +1064,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
               "Enables students to submit, manage, and track reports related to issues within the platform.",
           },
         ],
-        screens: [
+        screens: withScreenTitles([
           doc("udehnih", 3, "Udehnih course browsing page", "", [1800, 1125], "browser"),
           doc("udehnih", 4, "Udehnih course detail and enrollment page", "", [1800, 1125], "browser"),
           doc("udehnih", 5, "Udehnih enrolled courses page", "", [1800, 1125], "browser"),
@@ -1046,7 +1072,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           doc("udehnih", 7, "Udehnih course reviews and ratings page", "", [1800, 1125], "browser"),
           doc("udehnih", 8, "Udehnih student report submission and tracking page", "", [1800, 1125], "browser"),
           doc("udehnih", 9, "Udehnih staff report management dashboard", "", [1800, 1125], "browser"),
-        ],
+        ]),
         stepsHeading: "Technical Approach",
         approachIntro: [
           "We implemented Udehnih using a modular monolithic architecture, separating application responsibilities into distinct functional modules.",
@@ -1087,7 +1113,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         ],
       },
       outcome: {
-        heading: "Delivering a modular e-learning platform with a complete administrative workflow.",
+        heading: "Delivering a modular e-learning platform with a complete administrative workflow",
         intro:
           "The project resulted in a deployed e-learning web application that integrated student learning activities, tutor course management, administrative operations, and user reporting.",
         resultsHeading: "Project Highlights",
@@ -1184,7 +1210,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
       subtitle: "Discover Local Souvenirs, Create Unforgettable Memories",
       info: [],
       background: {
-        heading: "Making local souvenirs easier to discover.",
+        heading: "Making local souvenirs easier to discover",
         intro: [
           "Traveling to a new destination often comes with the desire to bring home memorable souvenirs. However, finding suitable local products can be challenging, especially when information about available products and their stores is scattered across different sources.",
           "To address this challenge, we developed SOVITA (Souvenir Kita), a mobile application that helps travelers discover, explore, and compare local souvenirs available in Denpasar.",
@@ -1193,8 +1219,8 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           "The main challenge was to create a platform that organizes local product information while providing convenient ways for users to explore products, interact with listings, and discover items based on their preferences.",
       },
       solution: {
-        kicker: "02. solution & approach",
-        heading: "A mobile platform for discovering local souvenirs.",
+        kicker: "02. Solution & approach",
+        heading: "A mobile platform for discovering local souvenirs",
         intro: [
           "SOVITA brings souvenir discovery and product exploration into a single mobile application. Users can browse available products, filter items by category, and explore different offerings from local stores.",
         ],
@@ -1231,7 +1257,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
               "Provides a space for product-related discussions and information about available promotions.",
           },
         ],
-        screens: [
+        screens: withScreenTitles([
           { src: "/docs/sovita-mobile/3.webp", alt: "SOVITA Mobile landing screen", frame: "phone", width: 810, height: 1800 },
           { src: "/docs/sovita-mobile/4.webp", alt: "SOVITA Mobile home screen with search bar, categories, and popular products", frame: "phone", width: 810, height: 1800 },
           { src: "/docs/sovita-mobile/5.webp", alt: "SOVITA Mobile product detail screen", frame: "phone", width: 810, height: 1800 },
@@ -1242,7 +1268,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
           { src: "/docs/sovita-mobile/10.webp", alt: "SOVITA Mobile community discussion forum screen", frame: "phone", width: 810, height: 1800 },
           { src: "/docs/sovita-mobile/11.webp", alt: "SOVITA Mobile promotions and discount vouchers screen", frame: "phone", width: 810, height: 1800 },
           { src: "/docs/sovita-mobile/2.webp", alt: "SOVITA Mobile user profile screen", frame: "phone", width: 810, height: 1800 },
-        ],
+        ]),
         stepsHeading: "Technical Approach",
         approachIntro: [
           "The application was developed using Flutter and integrated with a web service to retrieve and exchange application data.",
@@ -1274,7 +1300,7 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
         ],
       },
       outcome: {
-        heading: "Delivering an integrated mobile experience for local product discovery.",
+        heading: "Delivering an integrated mobile experience for local product discovery",
         intro:
           "The project resulted in a deployed mobile application bringing together product discovery, personalized recommendations, product reviews, wishlists, shopping carts, community discussions, and promotional information.",
         resultsHeading: "Project Highlights",
@@ -1316,12 +1342,6 @@ const projectDetails: Record<string, Partial<PortfolioProject>> = {
       },
     },
   },
-  "sovita-web": {
-    initials: "SW",
-    tone: "plum",
-    category: "Web application",
-    technologies: [technology("Django", undefined, "django"), technology("Python", undefined, "python")],
-  },
 };
 
 export const projects: PortfolioProject[] = sourceProjects.map((project) => ({
@@ -1350,6 +1370,9 @@ export type CtfTier = "award" | "finalist" | "qualifier";
 export type CtfEntry = {
   name: string;
   stage: string;
+  /** The result alone, for the flags that lead with it; `note` is its context. */
+  result?: string;
+  note?: string;
   year: string;
   tier: CtfTier;
 };
@@ -1358,11 +1381,10 @@ export const ctfWriteupsUrl =
   "https://drive.google.com/drive/folders/1bji9C03IMuBbq_jLM5Dri8L8J0NVzoOO?usp=sharing";
 
 export const ctfCompetitions: CtfEntry[] = [
-  { name: "ARKAVIDIA 10.0", stage: "Honorable Mention · 4th", year: "2026", tier: "award" },
-  { name: "Hack The Box · Project Nightfall", stage: "62nd / 589 · Final", year: "2026", tier: "award" },
-  { name: "HackToday 2026", stage: "Finalist", year: "2026", tier: "finalist" },
-  { name: "RECURSION 2.0", stage: "Finalist", year: "2026", tier: "finalist" },
-  { name: "Hology 9.0", stage: "Qualified for Final", year: "2026", tier: "finalist" },
+  { name: "ARKAVIDIA 10.0", stage: "Honorable Mention · 4th", result: "4th Place", note: "Honorable Mention", year: "2026", tier: "award" },
+  { name: "Hack The Box · Project Nightfall", stage: "62nd / 589 · Final", result: "62nd Place", note: "International CTF", year: "2026", tier: "finalist" },
+  { name: "HackToday 2026", stage: "Finalist", note: "National CTF", year: "2026", tier: "finalist" },
+  { name: "Hology 9.0", stage: "Qualified for Final", note: "National CTF", year: "2026", tier: "finalist" },
   { name: "ARKAVIDIA 11.0", stage: "Qualifiers", year: "2026", tier: "qualifier" },
   { name: "SCHEMATICS 2026", stage: "Qualifiers", year: "2026", tier: "qualifier" },
   { name: "JOINTS UGM 2026", stage: "Qualifiers", year: "2026", tier: "qualifier" },
@@ -1372,6 +1394,7 @@ export const ctfCompetitions: CtfEntry[] = [
   { name: "FindIT 2026", stage: "Qualifiers", year: "2026", tier: "qualifier" },
   { name: "ARA 7.0", stage: "Qualifiers", year: "2026", tier: "qualifier" },
   { name: "NETCOMP 4.0", stage: "Qualifiers", year: "2026", tier: "qualifier" },
+  { name: "RECURSION 2.0", stage: "Qualifiers", year: "2026", tier: "qualifier" },
   { name: "Cyber Jawara 2025", stage: "Qualifiers", year: "2025", tier: "qualifier" },
   { name: "NCW 2025", stage: "Qualifiers", year: "2025", tier: "qualifier" },
 ];
@@ -1403,6 +1426,7 @@ const experienceExtras: Record<
   string,
   {
     badge?: string;
+    location?: string;
     logo?: ExperienceLogo;
     summary?: string;
     cardItems?: string[];
@@ -1411,13 +1435,17 @@ const experienceExtras: Record<
     keyHighlights?: QuantifiedStat[];
     subRoles?: ExperienceSubRole[];
     contributions?: { title: string; detail: string }[];
+    contributionsTitle?: string;
     technologies?: Technology[];
+    technologiesTitle?: string;
     researchAreas?: string[];
+    researchAreasTitle?: string;
     images?: PortfolioMedia[];
   }
 > = {
   "bni-ai-researcher-intern": {
     badge: "Internship",
+    location: "Jakarta, Indonesia",
     logo: experienceLogos.bni,
     summary:
       "Researched Graph Neural Networks and Federated Learning for Anti-Money Laundering, and built a full-stack graph-based transaction analysis dashboard.",
@@ -1473,12 +1501,13 @@ const experienceExtras: Record<
     ],
     researchAreas: ["Graph Neural Networks", "Federated Learning", "Graph Analysis"],
     images: [
-      doc("bni", 2, "Group photo with the team at the BNI office", "", [1600, 900]),
-      doc("bni", 1, "Group photo with the team in front of the wondrhub sign", "", [960, 1280]),
+      { ...doc("bni", 2, "Group photo with the team at the BNI office", "", [1600, 900]), position: "31% center" },
+      { ...doc("bni", 1, "Group photo with the team in front of the wondrhub sign", "", [960, 1280]), position: "center 68%" },
     ],
   },
   "ui-teaching-assistant": {
     badge: "Part Time",
+    location: "Depok, Indonesia",
     logo: experienceLogos.fasilkomUi,
     cardItems: [
       "Coordinator of Teaching Assistant for Linear Algebra Odd 2026/2027",
@@ -1616,15 +1645,56 @@ const experienceExtras: Record<
     ],
   },
   "ristek-netsos-member": {
+    location: "Depok, Indonesia",
     logo: experienceLogos.ristek,
-    highlights: ["3 RE challenges authored", "6 solves · HTB team rank 62/589"],
+    overview:
+      "An active member of RISTEK's cybersecurity division, participating in technical learning sessions, collaborative CTF competitions, and hands-on challenge development to strengthen practical cybersecurity skills.",
+    contributionsTitle: "Key Activities & Contributions",
+    contributions: [
+      {
+        title: "Technical Learning",
+        detail:
+          "Participated in internal classes and biweekly CTF sessions covering Digital Forensics, Cryptography, Web Exploitation, Reverse Engineering, Binary Exploitation, Penetration Testing, Malware Analysis, Incident Response, Blockchain, and Boot2Root.",
+      },
+      {
+        title: "CTF Challenge Development",
+        detail:
+          "Created beginner-friendly challenges for Bobol by RISTEK, an internal community CTF platform, including 2 easy-level Reverse Engineering challenges.",
+      },
+      {
+        title: "Competition Challenge Development",
+        detail:
+          "Developed 2 challenges for Pekan RISTEK CTF, a university-level competition involving approximately 25 teams: 1 easy-level Jail challenge and 1 medium-level Reverse Engineering challenge.",
+      },
+      {
+        title: "CTF Participation",
+        detail:
+          "Collaborated with fellow NetSOS members in national and international CTF competitions, including Hack The Box Global Cyber Skills Benchmark 2026.",
+      },
+    ],
+    technologiesTitle: "Tools",
+    technologies: [
+      technology("Python", undefined, "python"),
+      technology("Bash", undefined, "gnubash"),
+      technology("Linux", undefined, "linux"),
+      technology("Burp Suite", undefined, "burpsuite"),
+      technology("Wireshark", undefined, "wireshark"),
+      technology("Autopsy"),
+      technology("FTK Imager"),
+    ],
+    researchAreasTitle: "Knowledge",
+    researchAreas: [
+      "Digital Forensics",
+      "Reverse Engineering",
+      "Web Exploitation",
+      "Binary Exploitation",
+      "Cryptography",
+    ],
     images: [
       doc("ristek", 1, "Group photo of RISTEK Fasilkom UI members on a staircase", "With RISTEK Fasilkom UI", [1800, 1200]),
       doc("ristek", 2, "RISTEK Fasilkom UI members posing on a staircase", "RISTEK Fasilkom UI", [1800, 1200]),
     ],
   },
-  "pekan-ristek-problem-setter": { logo: experienceLogos.ristek },
-  "bobol-ristek-problem-setter": { logo: experienceLogos.ristek },
   "toska-socialization-coordinator": {
     logo: experienceLogos.toska,
     highlights: ["10,000+ students reached", "50+ schools", "100 mentoring participants"],
@@ -1650,6 +1720,7 @@ const experienceExtras: Record<
 
 const extras = (id: string) => ({
   badge: experienceExtras[id]?.badge,
+  location: experienceExtras[id]?.location,
   logo: experienceExtras[id]?.logo,
   ...(experienceExtras[id]?.summary ? { summary: experienceExtras[id]?.summary } : {}),
   cardItems: experienceExtras[id]?.cardItems,
@@ -1658,8 +1729,11 @@ const extras = (id: string) => ({
   keyHighlights: experienceExtras[id]?.keyHighlights,
   subRoles: experienceExtras[id]?.subRoles,
   contributions: experienceExtras[id]?.contributions,
+  contributionsTitle: experienceExtras[id]?.contributionsTitle,
   technologies: experienceExtras[id]?.technologies,
+  technologiesTitle: experienceExtras[id]?.technologiesTitle,
   researchAreas: experienceExtras[id]?.researchAreas,
+  researchAreasTitle: experienceExtras[id]?.researchAreasTitle,
   images: experienceExtras[id]?.images ?? [],
 });
 
@@ -1668,16 +1742,10 @@ export const experiences: PortfolioExperience[] = [
     id: role.id,
     title: role.title,
     organization: index === 0 ? "PT Bank Negara Indonesia (Persero) Tbk (BNI)" : role.organization,
-    period: index === 0 ? "July 2026 – December 2026" : role.period,
+    period: index === 0 ? "July – December 2026" : role.period,
     category: index < 2 ? "work" : "organization",
     summary: role.summary,
-    responsibilities:
-      role.id === "ristek-netsos-member"
-        ? [
-            role.bullets[0],
-            "Compete in CTFs with NetSOS RISTEK and author reverse engineering challenges for BOBOL RISTEK and PEKAN RISTEK.",
-          ]
-        : role.bullets,
+    responsibilities: role.bullets,
     links: [],
     ...extras(role.id),
   })),
@@ -1714,23 +1782,31 @@ export const experiences: PortfolioExperience[] = [
     })),
 ];
 
+/**
+ * Every achievement reads in the same order: category (kind of competition), title (the
+ * result itself), event (its official name), description (one sentence of context).
+ */
 const achievementOverrides: Record<string, Partial<PortfolioAchievement>> = {
   arkavidia: {
-    title: "Honorable Mention · 4th Place",
+    title: "4th Place · Honorable Mention",
     event: "ARKAVIDIA 10.0 Capture the Flag",
     organizer: "HMIF ITB",
     category: "National CTF",
     tier: "award",
     highlight: true,
-    description: "Awarded 4th Place Honorable Mention on stage at ARKAVIDIA 10.0 CTF hosted by HMIF ITB.",
+    description:
+      "Recognized with an Honorable Mention after securing 4th place at ARKAVIDIA 10.0 CTF, hosted by HMIF ITB.",
     evidence: [
-      doc(
-        "achievements",
-        2,
-        "On-stage awarding photo receiving Honorable Mention at ARKAVIDIA 10.0 CTF",
-        "",
-        [533, 800],
-      ),
+      {
+        ...doc(
+          "achievements",
+          2,
+          "On-stage awarding photo receiving Honorable Mention at ARKAVIDIA 10.0 CTF",
+          "",
+          [533, 800],
+        ),
+        position: "center 40%",
+      },
       doc(
         "achievements",
         1,
@@ -1741,7 +1817,7 @@ const achievementOverrides: Record<string, Partial<PortfolioAchievement>> = {
     ],
   },
   "htb-nightfall": {
-    title: "62nd of 589 Teams",
+    title: "62nd Place · 589 Teams",
     event: "Hack The Box · Global Cyber Skills Benchmark 2026",
     organizer: "Hack The Box",
     category: "International CTF",
@@ -1749,7 +1825,8 @@ const achievementOverrides: Record<string, Partial<PortfolioAchievement>> = {
     highlight: true,
     team: "NetSOS RISTEK",
     role: "Contributed 6 solved challenges",
-    description: "112/126 team solves (65,800 pts) with NetSOS RISTEK; contributed 6 solved challenges.",
+    description:
+      "The NetSOS RISTEK team ranked 62nd out of 589 teams, completing 112 of 126 challenges overall.",
     evidence: [
       doc(
         "achievements",
@@ -1761,13 +1838,14 @@ const achievementOverrides: Record<string, Partial<PortfolioAchievement>> = {
     ],
   },
   "codex-hackathon": {
-    title: "Selected · 1 of 30 Teams",
-    event: "Sea × OpenAI Regional Codex Hackathon Indonesia",
+    title: "Selected · Top 30 Teams",
+    event: "SEA × OpenAI Regional Codex Hackathon Indonesia",
     organizer: "Sea × OpenAI",
-    category: "National Selection",
+    category: "National Hackathon",
     tier: "prestige",
     highlight: true,
-    description: "Selected through national screening as 1 of 30 teams invited to compete in Indonesia.",
+    description:
+      "Selected through the national screening process as one of 30 teams invited to participate in the Indonesian regional hackathon.",
     evidence: [
       doc(
         "codex-hackathon",
@@ -1781,17 +1859,18 @@ const achievementOverrides: Record<string, Partial<PortfolioAchievement>> = {
         3,
         "Official Sea × OpenAI Regional Codex Hackathon Indonesia certificate of participation",
         "",
-        [160, 113],
+        [1800, 1273],
       ),
     ],
   },
   ittoday: {
-    title: "Finalist",
+    title: "Finalist · Top 10 Teams",
     event: "HackToday 2026 · ITTODAY Capture the Flag",
     organizer: "IPB University",
     category: "National CTF",
     tier: "finalist",
-    description: "Qualified as a national finalist at HackToday 2026 (ITTODAY) hosted by IPB University.",
+    description:
+      "Placed 2nd in the qualifiers and reached the final, hosted by IPB University, as one of the top 10 teams.",
     evidence: [
       doc(
         "achievements",
@@ -1804,7 +1883,7 @@ const achievementOverrides: Record<string, Partial<PortfolioAchievement>> = {
   },
 };
 
-const achievementOrder = ["arkavidia", "htb-nightfall", "codex-hackathon", "ittoday"];
+const achievementOrder = ["arkavidia", "ittoday", "codex-hackathon", "htb-nightfall"];
 
 export const achievements: PortfolioAchievement[] = achievementOrder
   .map((id) => sourceAchievements.find((item) => item.id === id))
