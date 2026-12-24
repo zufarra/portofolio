@@ -3,7 +3,7 @@ import { DM_Sans, Jersey_15 } from "next/font/google";
 import { themeScript } from "@/components/theme-toggle.script";
 import { SiteHeader } from "@/components/site-shell";
 import { WorldTransitionProvider } from "@/components/world-transition";
-import { absoluteUrl, siteUrl } from "@/lib/site";
+import { absoluteUrl, siteUrl, socialImage } from "@/lib/site";
 import { profile } from "@/lib/editorial-content";
 import "./globals.css";
 import "./design.css";
@@ -26,7 +26,7 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Zufar Romli Amri — Software Engineering, AI & Cybersecurity",
+    default: "Zufar Romli Amri - Portofolio",
     template: "%s — Zufar Romli Amri",
   },
   description: profile.description,
@@ -35,10 +35,10 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: profile.name,
-    title: "Zufar Romli Amri — Software Engineering, AI & Cybersecurity",
+    title: "Zufar Romli Amri - Portofolio",
     description: profile.description,
     url: absoluteUrl(),
-    images: [{ url: absoluteUrl("/social-preview.png"), width: 1200, height: 630, alt: "Zufar Romli Amri" }],
+    images: [socialImage],
   },
   twitter: {
     card: "summary_large_image",

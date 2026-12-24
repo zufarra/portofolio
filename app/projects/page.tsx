@@ -4,7 +4,7 @@ import { CtfArchive } from "@/components/ctf-archive";
 import { ProjectCard } from "@/components/project-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteFooter } from "@/components/site-shell";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, socialImage } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Projects — Zufar Romli Amri",
     url: absoluteUrl("/projects"),
+    images: [socialImage],
   },
 };
 

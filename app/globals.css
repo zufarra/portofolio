@@ -430,8 +430,8 @@ img {
   inset: 0;
   background:
     url("/scene/beam.webp") 50% -34px / 800px 52px repeat-x,
-    url("/scene/post.webp") calc(50% - 640px) 0 / 36px 384px repeat-y,
-    url("/scene/post.webp") calc(50% + 640px) 0 / 36px 384px repeat-y;
+    url("/scene/post.webp") calc(50% - 570px) 0 / 28px 299px repeat-y,
+    url("/scene/post.webp") calc(50% + 570px) 0 / 28px 299px repeat-y;
 }
 
 /* Morning light through the window bars */

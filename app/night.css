@@ -124,7 +124,7 @@
   }
   & .page-tree::after {
     top: calc(var(--nav-height) + 36px);
-    right: max(24px, 50% - 540px);
+    right: max(24px, 50% - 486px);
     width: calc(26 * var(--u));
     aspect-ratio: 1;
     background: url("/scene/night/moon.png") 0 0 / 100% 100%;
@@ -159,8 +159,8 @@
   & :is(.page-tree, .page-world[data-world="tree"]) .foot::after {
     content: "";
     position: absolute;
-    left: max(12px, 50% - 584px);
-    right: max(12px, 50% - 584px);
+    left: max(12px, 50% - 520px);
+    right: max(12px, 50% - 520px);
     top: calc(-76 * var(--u));
     height: calc(76 * var(--u));
     background:
@@ -181,7 +181,7 @@
     content: "";
     position: absolute;
     top: calc(5 * var(--u));
-    right: max(0px, 50% - 584px);
+    right: max(0px, 50% - 520px);
     width: calc(150 * var(--u));
     height: calc(150 * var(--u));
     background:
@@ -197,7 +197,7 @@
   & .page-world[data-world="tree"] { background: linear-gradient(#111934 0, #1b2647 420px, #26345a 860px, #263a48 1280px); }
   & .page-world[data-world="tree"]::before {
     background:
-      url("/scene/night/moon.png") calc(50% + 480px) 150px / calc(26 * var(--u)) calc(26 * var(--u)) no-repeat,
+      url("/scene/night/moon.png") calc(50% + 410px) 150px / calc(26 * var(--u)) calc(26 * var(--u)) no-repeat,
       url("/scene/night/cloud-a.webp") calc(50% - 752px) 300px / 400px 148px no-repeat,
       url("/scene/night/cloud-a.webp") calc(50% + 720px) 420px / 400px 148px no-repeat,
       url("/scene/night/cloud-b.webp") calc(50% - 684px) 120px / 260px 96px no-repeat,
@@ -242,9 +242,19 @@
   :root[data-theme="dark"] .page-hut::after,
   :root[data-theme="dark"] .page-world[data-world="hut"] .world-head::after { content: none; }
 }
-/* On phones the moon is small and sits beside the first line of the title */
+@media (max-width: 760px) {
+  :root[data-theme="dark"] .page-world[data-world="tree"]::before {
+    background: url("/scene/night/stars.png") 50% calc(-56 * var(--u)) / calc(240 * var(--u)) calc(160 * var(--u)) repeat-x;
+  }
+}
+/* On phones the moon is small: beside the title, or on Home in the free sky beside the buttons */
 @media (max-width: 760px) {
   :root[data-theme="dark"] :is(.home-scene, .page-tree)::after { top: calc(var(--nav-height) + 30px); right: 24px; width: calc(16 * var(--u)); }
+  :root[data-theme="dark"] .home-scene::after { top: calc(var(--nav-height) + 395px); right: 48px; }
+  :root[data-theme="dark"] .page-tree .title-page { max-width: calc(100% - 72px); }
+}
+@media (max-width: 385px) {
+  :root[data-theme="dark"] .home-scene::after { top: calc(var(--nav-height) + 400px); right: 36px; }
 }
 
 @keyframes firefly {

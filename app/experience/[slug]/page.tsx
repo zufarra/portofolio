@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Local organization logos. */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, socialImage } from "@/lib/site";
 import { RouteLink } from "@/components/route-link";
 import { ExperienceCategoryLabel, orgInitials } from "@/components/experience-category";
 import { sortedExperiences as experiences } from "@/lib/experience-order";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${title} — Zufar Romli Amri`,
       description: entry.summary || title,
       url: absoluteUrl(`/experience/${slug}`),
-      images: entry.images[0] ? [{ url: absoluteUrl(entry.images[0].src) }] : undefined,
+      images: entry.images[0] ? [{ url: absoluteUrl(entry.images[0].src) }] : [socialImage],
     },
   };
 }

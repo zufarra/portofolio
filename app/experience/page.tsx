@@ -4,14 +4,14 @@ import { ExperienceList } from "@/components/experience-list";
 import { Award } from "@/components/achievement-card";
 import { Board } from "@/components/board";
 import { SiteFooter } from "@/components/site-shell";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, socialImage } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Experience",
   description:
     "Work, student organizations, volunteering, and competition achievements of Zufar Romli Amri.",
   alternates: { canonical: absoluteUrl("/experience") },
-  openGraph: { title: "Experience — Zufar Romli Amri", url: absoluteUrl("/experience") },
+  openGraph: { title: "Experience — Zufar Romli Amri", url: absoluteUrl("/experience"), images: [socialImage] },
 };
 
 export default function ExperiencePage() {
